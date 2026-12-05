@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import Final
 
 from eigenscribe.frontend.colors import COLOR_PALETTE, hex_to_rgb
+from eigenscribe.frontend.gradients import GRADIENT_PRESETS
 
 __all__: list[str] = [
     "CRT_CHANNEL_M_COLOR",
@@ -28,11 +29,12 @@ __all__: list[str] = [
 # -----------------------------------------------------------------------------------------------------------
 
 # Color scheme per Problem 17 task specification:
-#   (M, N)       -> electric_blue
+#   Channel M    -> electric-gradient pink
+#   Channel N    -> cerulean_surge
 #   (k_m, k_n)   -> coral_orange
 #   k_true       -> vivid_pink
 #   (a, b)       -> brigh_green
-CRT_CHANNEL_M_COLOR: Final[str] = COLOR_PALETTE["vivid_pink"]
+CRT_CHANNEL_M_COLOR: Final[str] = GRADIENT_PRESETS["electric"][-1]
 CRT_CHANNEL_N_COLOR: Final[str] = COLOR_PALETTE["cerulean_surge"]
 _CRT_CHANNEL_M: tuple[int, int, int] = hex_to_rgb(CRT_CHANNEL_M_COLOR)
 _CRT_CHANNEL_N: tuple[int, int, int] = hex_to_rgb(CRT_CHANNEL_N_COLOR)
@@ -77,8 +79,8 @@ def style_crt_channel(val: int | str, channel: str = "M") -> str:
     """
     Color CRT channel contributions.
 
-    Channel M uses vivid_pink and Channel N uses cerulean_surge from the Scriber Core
-    palette, so the two sampling channels are visually distinct.
+    Channel M uses the final pink stop from the electric gradient and Channel N uses
+    cerulean_surge, so the two sampling channels are visually distinct.
 
     Parameters
     ----------
@@ -130,6 +132,7 @@ def _run_smoke_test() -> None:
     assert m_rgb in crt_m
     assert n_rgb in crt_n
     assert m_rgb != n_rgb, "Channel M and N should have different colors"
+    assert CRT_CHANNEL_M_COLOR == GRADIENT_PRESETS["electric"][-1]
 
     print(f"    Coprime terms: {term_m} and {term_n}")
     print(f"    Bezout terms: {coeff_a} and {coeff_b}")

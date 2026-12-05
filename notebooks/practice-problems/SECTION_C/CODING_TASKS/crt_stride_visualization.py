@@ -47,6 +47,7 @@ from matplotlib.axes import Axes
 from matplotlib.colors import LinearSegmentedColormap
 
 from eigenscribe.frontend.colors import COLOR_PALETTE, hex_to_rgb
+from eigenscribe.frontend.gradients import GRADIENT_PRESETS, multi_gradient
 
 
 
@@ -87,6 +88,8 @@ DIM_GRAY: Final[HexColor] = COLOR_PALETTE["ibm_gray"]
 ICE_TEXT: Final[HexColor] = COLOR_PALETTE["ice_blue"]
 CHAN_M: Final[HexColor] = COLOR_PALETTE["eigen_blue"]
 CHAN_N: Final[HexColor] = COLOR_PALETTE["hot_pink"]
+PRINT_CHAN_M: Final[HexColor] = GRADIENT_PRESETS["electric"][-1]
+PRINT_CHAN_N: Final[HexColor] = COLOR_PALETTE["cerulean_surge"]
 MERGE_GOLD: Final[HexColor] = COLOR_PALETTE["golden_amber"]
 HITMAP_STOPS: Final[tuple[HexColor, ...]] = (
     COLOR_PALETTE["midnight_navy"],
@@ -270,6 +273,95 @@ def coprime_snapshot_steps(m: int = M, n: int = N) -> tuple[list[int], list[int]
     chan_n = list(range(0, m * n + 1, n))
     union = sorted(set(chan_m) | set(chan_n))
     return chan_m, chan_n, union
+
+def _style_terminal_text(text: str, color: HexColor) -> str:
+    """Apply a TrueColor ANSI foreground to terminal text."""
+    red, green, blue = hex_to_rgb(color)
+    return f"\033[38;2;{red};{green};{blue}m{text}\033[0m"
+
+def print_sampled_snapshot_indices(m: int = M, n: int = N) -> None:
+    """Print per-channel and combined coprime snapshot step indices."""
+    chan_m, chan_n, combined = coprime_snapshot_steps(m, n)
+    print("\nSampled snapshot indices")
+    print(
+        f"  Channel M (stride {m}): "
+        f"{_style_terminal_text(str(chan_m), PRINT_CHAN_M)}"
+    )
+    print(
+        f"  Channel N (stride {n}): "
+        f"{_style_terminal_text(str(chan_n), PRINT_CHAN_N)}"
+    )
+    print(
+        "  Combined unique indices: "
+        f"{multi_gradient(str(combined), colors=GRADIENT_PRESETS['electric'])}"
+    )
+
+def print_coprime_stride_grids(
+    m: int = M,
+    n: int = N,
+    *,
+    include_snapshot_indices: bool = True,
+) -> None:
+    """Print per-channel snapshots and their color-coded wraparound grids.
+
+    Parameters
+    ----------
+    m : int, default=M
+        Channel M stride and number of columns in its coarse grid.
+    n : int, default=N
+        Channel N stride and number of columns in its coarse grid.
+    include_snapshot_indices : bool, default=True
+        Whether to print the per-channel snapshot index lists in addition to the grids.
+    """
+    from kuramoto.cli.style import cli_divider, cli_echo, cli_section, style_crt_channel
+
+    chan_m, chan_n, union_steps = coprime_snapshot_steps(m, n)
+    total = m * n
+
+    if include_snapshot_indices:
+        cli_section(
+            f"Coprime Snapshot Strides ({style_crt_channel(f'm={m}', 'M')}, "
+            f"{style_crt_channel(f'n={n}', 'N')}, period={total})"
+        )
+        for channel, steps, stride in (("M", chan_m, m), ("N", chan_n, n)):
+            label = (
+                f"Channel {channel} (every {stride}-th step) — "
+                f"{len(steps)} snapshots:"
+            )
+            cli_echo(f"  {style_crt_channel(label, channel)}")
+            cli_echo(
+                "    ["
+                + ", ".join(style_crt_channel(step, channel) for step in steps)
+                + "]"
+            )
+            cli_divider()
+
+    overlap = sorted(set(chan_m) & set(chan_n))
+    cli_echo(f"  Coprime union: {len(union_steps)} snapshots; overlap: {overlap}")
+    cli_divider()
+
+    for channel, slots, wraps in (("M", m, n), ("N", n, m)):
+        cli_section(
+            f"Channel {style_crt_channel(channel, channel)} — {slots}-slot coarse grid "
+            f"(each slot receives {total // slots} fine bins)"
+        )
+        header = "wrap ↓ | " + " ".join(
+            style_crt_channel(f"[{slot:02d}]", channel)
+            for slot in range(slots)
+        )
+        cli_echo(f"  {header}")
+
+        for wrap in range(wraps):
+            cells = " ".join(
+                style_crt_channel(f"[{wrap * slots + slot:02d}]", channel)
+                for slot in range(slots)
+            )
+            cli_echo(f"  {wrap:02d}    | {cells}")
+
+        cli_echo(
+            f"  Columns are collapsed classes: fine bin t belongs to slot t mod {slots}."
+        )
+        cli_divider()
 
 def simulate_rotor(
         drift: float,
@@ -858,6 +950,7 @@ def main() -> None:
     # if not run_smoke_test():
         # raise ValueError("❌ CRT diagnostic validation failed during smoke tests.")
 
+    print_sampled_snapshot_indices()
     figure1()
     crt_trace_figure(k_m=3, k_n=7, m=M, n=N)
     # crt_noncoprime_figure(k_m=4, k_n=1, m=6, n=9)   # consistent: 3 collisions

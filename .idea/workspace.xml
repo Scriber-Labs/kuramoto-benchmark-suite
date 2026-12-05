@@ -15,8 +15,15 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="9ce3075e-b2ac-4913-8de3-e75bf968c6d6" name="Changes" comment="build: add Ruff dependency and refine CLI styling&#10;&#10;- Add Ruff to project dependencies and lockfile&#10;- Restore local terminal 256-color detection, add the electric gradient preset, and remove unused domain messaging code&#10;- Clean up imports and formatting, and refresh PyCharm workspace metadata">
-      <change afterPath="$PROJECT_DIR$/TODO.md" afterDir="false" />
+    <list default="true" id="9ce3075e-b2ac-4913-8de3-e75bf968c6d6" name="Changes" comment="docs: add project TODO agenda&#10;&#10;- Track remaining Path C learning materials and CRT clock visualization&#10;- List planned CLI benchmark rundown and color upgrades">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS/crt_stride_diagnostics.png" beforeDir="false" afterPath="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS/crt_stride_diagnostics.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS/crt_stride_visualization.py" beforeDir="false" afterPath="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS/crt_stride_visualization.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS/crt_trace_figure.png" beforeDir="false" afterPath="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS/crt_trace_figure.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS/problem-16-coding-task.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS/problem-16-coding-task.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS/problem-17-coding-task.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS/problem-17-coding-task.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/kuramoto/cli/style/domain.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/kuramoto/cli/style/domain.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/kuramoto/solvers/coprime.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/kuramoto/solvers/coprime.py" afterDir="false" />
     </list>
     <list id="72ccbe0a-df50-4b75-9fa9-163f6ffa9b4f" name="77777777777" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -64,61 +71,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0098344985487835" />
-      <entry key="MS500" value="1.9185581040651836" />
-      <entry key="S2" value="5.0707867867804906" />
-      <entry key="S5" value="8.211504133494623" />
-      <entry key="S10" value="10.382002385357417" />
-      <entry key="S30" value="14.39521086372552" />
-      <entry key="S60" value="20.199286170156043" />
-      <entry key="M2" value="33.76709828840368" />
-      <entry key="M5" value="71.12292956897647" />
-      <entry key="M10" value="120.55107512723774" />
-      <entry key="M15" value="159.93205181599978" />
-      <entry key="M30" value="250.69929994671256" />
-      <entry key="H1" value="377.2712736282991" />
-      <entry key="H2" value="572.6096535466784" />
-      <entry key="H4" value="1289.6915344245429" />
-      <entry key="D1" value="9181.709228230995" />
-      <entry key="W1" value="29800.76071575254" />
+      <entry key="MS100" value="1.0002292175902119" />
+      <entry key="MS500" value="1.3481388961351546" />
+      <entry key="S2" value="3.750805841725171" />
+      <entry key="S5" value="8.232456136066972" />
+      <entry key="S10" value="13.391443830488493" />
+      <entry key="S30" value="21.403783353503936" />
+      <entry key="S60" value="24.951874153508328" />
+      <entry key="M2" value="30.37940389031507" />
+      <entry key="M5" value="63.0844565476966" />
+      <entry key="M10" value="132.55079949353626" />
+      <entry key="M15" value="187.68342238371903" />
+      <entry key="M30" value="289.7125356042005" />
+      <entry key="H1" value="422.73867768207435" />
+      <entry key="H2" value="645.2856791990495" />
+      <entry key="H4" value="1268.8932749493301" />
+      <entry key="D1" value="9000.534830231107" />
+      <entry key="W1" value="29958.641904334614" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.4480877211740944E-137" />
-      <entry key="MS500" value="4.287054199985788E-28" />
-      <entry key="S2" value="1.4389302529234243E-7" />
-      <entry key="S5" value="0.001833225532962887" />
-      <entry key="S10" value="0.04281618533628511" />
-      <entry key="S30" value="0.35115355620448796" />
-      <entry key="S60" value="0.6285902912805604" />
-      <entry key="M2" value="0.9892131071282335" />
-      <entry key="M5" value="1.6822028463433174" />
-      <entry key="M10" value="2.340989128096938" />
-      <entry key="M15" value="2.7762053167399325" />
-      <entry key="M30" value="3.52321889114638" />
-      <entry key="H1" value="4.1551053194614775" />
-      <entry key="H2" value="5.927975216983934" />
-      <entry key="H4" value="19.467869286252427" />
-      <entry key="D1" value="181.65191362919003" />
-      <entry key="W1" value="411.1502261301681" />
+      <entry key="MS100" value="1.077444672695545E-61" />
+      <entry key="MS500" value="6.404466736609045E-13" />
+      <entry key="S2" value="9.43797608364192E-4" />
+      <entry key="S5" value="0.07926256252765408" />
+      <entry key="S10" value="0.38319185444573217" />
+      <entry key="S30" value="1.1425049485428809" />
+      <entry key="S60" value="1.5170961142401571" />
+      <entry key="M2" value="1.8561493046459867" />
+      <entry key="M5" value="2.5350713627224897" />
+      <entry key="M10" value="3.0794258999942747" />
+      <entry key="M15" value="3.336153570051808" />
+      <entry key="M30" value="3.746385572156123" />
+      <entry key="H1" value="4.542673730561424" />
+      <entry key="H2" value="6.391776163911875" />
+      <entry key="H4" value="16.56510304634923" />
+      <entry key="D1" value="172.96964808492416" />
+      <entry key="W1" value="410.92289032424253" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9684509021477736" />
-      <entry key="MS500" value="1.8638284997460361" />
-      <entry key="S2" value="5.016839872748314" />
-      <entry key="S5" value="8.179864769105535" />
-      <entry key="S10" value="10.386955300679137" />
-      <entry key="S30" value="14.590843799157534" />
-      <entry key="S60" value="20.609649096750072" />
-      <entry key="M2" value="34.5470253140633" />
-      <entry key="M5" value="72.66990920780422" />
-      <entry key="M10" value="122.80982759410439" />
-      <entry key="M15" value="162.6488925459542" />
-      <entry key="M30" value="254.18952190650597" />
-      <entry key="H1" value="381.4083118924184" />
-      <entry key="H2" value="578.5258948839382" />
-      <entry key="H4" value="1309.1429766354856" />
-      <entry key="D1" value="9363.33909901503" />
-      <entry key="W1" value="30211.8998801397" />
+      <entry key="MS100" value="0.9528544466497891" />
+      <entry key="MS500" value="1.3337761960092707" />
+      <entry key="S2" value="3.735068195706762" />
+      <entry key="S5" value="8.258386600285453" />
+      <entry key="S10" value="13.667011239328941" />
+      <entry key="S30" value="22.441677517649367" />
+      <entry key="S60" value="26.399484963238212" />
+      <entry key="M2" value="32.193243493563" />
+      <entry key="M5" value="65.59601974433009" />
+      <entry key="M10" value="135.61459151490396" />
+      <entry key="M15" value="191.00732145220246" />
+      <entry key="M30" value="293.4502457738068" />
+      <entry key="H1" value="427.273682540119" />
+      <entry key="H2" value="651.6700586260212" />
+      <entry key="H4" value="1285.446430500956" />
+      <entry key="D1" value="9173.4837454631" />
+      <entry key="W1" value="30369.553813773735" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -231,7 +238,7 @@
       <recent name="C:\Users\sofia\PycharmProjects\kuramoto-benchmark-suite\docs\ai-generated-research-notebook" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.gradients">
+  <component name="RunManager" selected="Python.crt_stride_visualization">
     <configuration default="true" type="LATEX_RUN_CONFIGURATION" factoryName="LaTeX configuration factory">
       <steps>
         <latexmkCompile id="643c9eab-bd04-4807-8c24-850a20c4d70f" />
@@ -264,7 +271,7 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="domain" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+    <configuration name="crt_stride_visualization" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="kuramoto-benchmark-suite" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -273,14 +280,14 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/kuramoto/cli/style" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS" />
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="RUN_TOOL" value="" />
       <option name="RUN_AS_SCRIPT" value="" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/kuramoto/cli/style/domain.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS/crt_stride_visualization.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -366,11 +373,11 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.crt_stride_visualization" />
         <item itemvalue="Python.gradients" />
         <item itemvalue="Python.__init__" />
         <item itemvalue="Python.utils" />
         <item itemvalue="Python.main" />
-        <item itemvalue="Python.domain" />
       </list>
     </recent_temporary>
   </component>
@@ -391,22 +398,6 @@
       <workItem from="1768327246371" duration="1009000" />
       <workItem from="1768328567233" duration="420000" />
       <workItem from="1795458671947" duration="5554000" />
-    </task>
-    <task id="LOCAL-00052" summary="Removed `agent-workspace` submodule, replaced with `.scriber-core`. Removed `utils.py` and updated RNG utilities in `model.py`, `commands.py`, `rotor.py`, and `spectral.py`. Updated notebook execution timestamps and adjusted CLI styling references.">
-      <option name="closed" value="true" />
-      <created>1792816342779</created>
-      <option name="number" value="00052" />
-      <option name="presentableId" value="LOCAL-00052" />
-      <option name="project" value="LOCAL" />
-      <updated>1792816342780</updated>
-    </task>
-    <task id="LOCAL-00053" summary="sanity check notebook">
-      <option name="closed" value="true" />
-      <created>1792884337320</created>
-      <option name="number" value="00053" />
-      <option name="presentableId" value="LOCAL-00053" />
-      <option name="project" value="LOCAL" />
-      <updated>1792884337321</updated>
     </task>
     <task id="LOCAL-00054" summary="qiskit implementation">
       <option name="closed" value="true" />
@@ -784,14 +775,29 @@
       <option name="project" value="LOCAL" />
       <updated>1795757696565</updated>
     </task>
-    <option name="localTasksCounter" value="101" />
+    <task id="LOCAL-00101" summary="docs: add project TODO agenda&#10;&#10;- Track remaining Path C learning materials and CRT clock visualization&#10;- List planned CLI benchmark rundown and color upgrades">
+      <option name="closed" value="true" />
+      <created>1795758546034</created>
+      <option name="number" value="00101" />
+      <option name="presentableId" value="LOCAL-00101" />
+      <option name="project" value="LOCAL" />
+      <updated>1795758546034</updated>
+    </task>
+    <task id="LOCAL-00102" summary="docs: add project TODO agenda&#10;&#10;- Track remaining Path C learning materials and CRT clock visualization&#10;- List planned CLI benchmark rundown and color upgrades">
+      <option name="closed" value="true" />
+      <created>1795759220375</created>
+      <option name="number" value="00102" />
+      <option name="presentableId" value="LOCAL-00102" />
+      <option name="project" value="LOCAL" />
+      <updated>1795759220375</updated>
+    </task>
+    <option name="localTasksCounter" value="103" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="add cli user guide and update demo notebook" />
     <MESSAGE value="Update scriber-core submodule URL and clean up CI&#10;&#10;- Change scriber-core submodule URL from eigenscribe to The-Scriber-Experience&#10;- Remove Eigenscribe Doctor diagnostics step from CI pipeline&#10;- Fix TSE module source folder configuration in IDE settings" />
     <MESSAGE value="Add scriber-core as a core dependency&#10;&#10;- Require scriber-core&gt;=1.0.0 in pyproject.toml&#10;- Sync uv.lock with new dependency and its transitive packages" />
     <MESSAGE value="Refine CLI style presets and update practice problem checklist&#10;&#10;- Replace hardcoded hex color values in cli/style.py gradient presets with&#10;  named constants from scriber_core.frontend.colors.COLOR_PALETTE and&#10;  scriber_core.frontend.gradients.GRADIENT_PRESETS&#10;- Mark completed tasks in section-c1.md practice problem checklist&#10;- Fix color name typo in scriber_core/frontend/colors.py (neon_green →&#10;  brigh_green) and adjust neon_green hex value" />
@@ -816,11 +822,12 @@
     <MESSAGE value="docs: clarify coprime CRT alias pairing&#10;&#10;- Explain the Bézout coefficients and correct alias ordering in the practice-problem guides and user guide&#10;- Add a regression assertion that swapped aliases reconstruct 47 rather than 38&#10;- Update the Problem 17 notebook explanation and execution metadata" />
     <MESSAGE value="refactor: update eigenscribe styling references&#10;&#10;- Use the `aurora` gradient and `eigenscribe` preset in gradient smoke checks&#10;- Import semantic CLI colors from `eigenscribe`&#10;- Refresh Problem 17 notebook execution metadata and PyCharm workspace settings" />
     <MESSAGE value="build: add Ruff dependency and refine CLI styling&#10;&#10;- Add Ruff to project dependencies and lockfile&#10;- Restore local terminal 256-color detection, add the electric gradient preset, and remove unused domain messaging code&#10;- Clean up imports and formatting, and refresh PyCharm workspace metadata" />
-    <option name="LAST_COMMIT_MESSAGE" value="build: add Ruff dependency and refine CLI styling&#10;&#10;- Add Ruff to project dependencies and lockfile&#10;- Restore local terminal 256-color detection, add the electric gradient preset, and remove unused domain messaging code&#10;- Clean up imports and formatting, and refresh PyCharm workspace metadata" />
+    <MESSAGE value="docs: add project TODO agenda&#10;&#10;- Track remaining Path C learning materials and CRT clock visualization&#10;- List planned CLI benchmark rundown and color upgrades" />
+    <option name="LAST_COMMIT_MESSAGE" value="docs: add project TODO agenda&#10;&#10;- Track remaining Path C learning materials and CRT clock visualization&#10;- List planned CLI benchmark rundown and color upgrades" />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$crt_stride_visualization.coverage" NAME="crt_stride_visualization Coverage Results" MODIFIED="1795533161583" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS" />
     <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$style.coverage" NAME="style Coverage Results" MODIFIED="1795192765915" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/kuramoto/cli" />
+    <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$crt_stride_visualization.coverage" NAME="crt_stride_visualization Coverage Results" MODIFIED="1796464643409" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS" />
     <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$rigorous_benchmarks.coverage" NAME="rigorous_benchmarks Coverage Results" MODIFIED="1795181436507" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/scripts" />
     <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$colors_table.coverage" NAME="colors_table Coverage Results" MODIFIED="1795163696431" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/../scriber-core/src/scriber_core/cli" />
     <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$dragon_test.coverage" NAME="dragon_test Coverage Results" MODIFIED="1795572819356" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$APPLICATION_CONFIG_DIR$/scratches" />

@@ -55,6 +55,10 @@ ComplexArray = NDArray[np.complexfloating]
 DEFAULT_COPRIME_M: Final[int] = 7
 DEFAULT_COPRIME_N: Final[int] = 11
 
+# --- Drift-detection tolerances -------------------------------------------
+# PLACEHOLDER VALUES (TBD): calibrate on measured clean/dirty runs before promoting to the preprint. Declared-heuristic
+# territory, "sigmak-k style"
+
 
 @dataclass(frozen=True)
 class CoprimeSampleResult:
