@@ -58,6 +58,9 @@ DEFAULT_COPRIME_N: Final[int] = 11
 # --- Drift-detection tolerances -------------------------------------------
 # PLACEHOLDER VALUES (TBD): calibrate on measured clean/dirty runs before promoting to the preprint. Declared-heuristic
 # territory, "sigmak-k style"
+PHI_TOL: Final[float] = 1e-2  # HEURISTIC: 1e-2 rad/period; origin = PLACEHOLDER until calibrated on measured clean/dirty runs.
+LEAK_TOL: Final[float] = 1e-2  # HEURISTIC: 1e-2 neighbor/peak ratio; origin = PLACEHOLDER until calibrated on measured clean/dirty runs.
+COHERENCE_FLOOR: Final[float] = 0.5  # HEURISTIC: 0.5 coherence; origin = PLACEHOLDER until calibrated on measured clean/dirty runs.
 
 
 @dataclass(frozen=True)
@@ -399,6 +402,33 @@ class CoprimeSamplerWrapper:
     # 2️⃣ Internal Logic & Helpers
     # ------------------------------------------------------------------------ #
 
+    @staticmethod
+    def _channel_block_metrics(
+        op: ComplexArray, cycles: int, block_len: int
+    ) -> dict[str, Any]:
+        """Compute unwindowed FFT energy and leakage for each observation period."""
+        blocks = np.asarray(op)[: cycles * block_len].reshape(cycles, block_len)
+        centered_blocks = blocks - np.mean(blocks, axis=1, keepdims=True)
+        coefficients = np.fft.fft(centered_blocks, axis=1)
+        averaged_spectrum = np.mean(np.abs(coefficients) ** 2, axis=0)
+        peak_bin = int(np.argmax(averaged_spectrum))
+        peak_energy = float(averaged_spectrum[peak_bin])
+        if peak_energy == 0.0:
+            leakage_ratio = 0.0
+        else:
+            neighbor_energy = (
+                averaged_spectrum[(peak_bin - 1) % block_len]
+                + averaged_spectrum[(peak_bin + 1) % block_len]
+            )
+            leakage_ratio = float(neighbor_energy / peak_energy)
+
+        return {
+            "averaged_spectrum": averaged_spectrum,
+            "peak_bin": peak_bin,
+            "leakage_ratio": leakage_ratio,
+            "coefficients": coefficients,
+        }
+
     def _resolve_stepper(
         self,
         method: str,
@@ -471,11 +501,12 @@ def detect_spectral_drift(
     method: str = "fast",
 ) -> dict[str, Any]:
     """
-    Estimate dominant channel FFT aliases and reconstruct their CRT index.
+    Measure channel FFT aliases, spectral leakage, and phase drift across periods.
 
-    The drift flag reports the explicitly injected ``drift_perturbation`` used by
-    this diagnostic. The CRT residual only checks modular consistency after
-    reconstruction and is not an independent measure of numerical drift.
+    The injector applies an exact rotation that preserves the rotor manifold; it
+    tests spectral drift, which is distinct from manifold drift. The fault flag
+    reports the explicitly injected ``drift_perturbation``. The modular
+    consistency value is a CRT plumbing sanity check, not a drift metric.
 
     Parameters
     ----------
@@ -503,8 +534,21 @@ def detect_spectral_drift(
         - ``'reconstructed_peak_index'``: Unaliased reconstructed peak index.
         - ``'peak_alias_m'``: Channel N's dominant FFT peak, modulo M.
         - ``'peak_alias_n'``: Channel M's dominant FFT peak, modulo N.
-        - ``'crt_residual'``: Modular consistency residual after CRT reconstruction.
-        - ``'drift_detected'``: Whether ``drift_perturbation`` exceeds its threshold.
+        - ``'modular_consistency'``: CRT plumbing sanity check, identically zero
+          for residues produced by the CRT bijection; not a drift metric.
+        - ``'crt_residual'``: Backward-compatible alias for
+          ``'modular_consistency'``.
+        - ``'fault_injected'``: Whether ``drift_perturbation`` is nonzero.
+        - ``'signal_detected'``: Whether phase drift or spectral leakage exceeds
+          its placeholder threshold.
+        - ``'drift_detected'``: Backward-compatible alias for
+          ``'signal_detected'``.
+        - ``'low_snr'`` and ``'verdict'``: Coherence gate and diagnostic verdict.
+        - ``'harness_ok'``: Whether the measurement agrees with injection status.
+        - ``'estimated_drift_rate'``: Estimated drift rate in radians per step.
+        - ``'phase_advance_per_cycle'`` and ``'spectral_coherence'``: Pooled
+          phase advance and coherence across consecutive blocks.
+        - ``'leakage_ratio'``: Maximum neighbor-to-peak energy ratio by channel.
         - ``'compression_ratio'``: Ratio of stored coprime samples to full trajectory.
 
     Notes
@@ -513,15 +557,24 @@ def detect_spectral_drift(
     for ``k = 0, ..., M * N - 1``, where ``T_S = dt``. A channel with stride
     ``S`` observes the residue ``k mod (M * N / S)``. The terminal sample
     repeats the first sample after each complete observation period, so it is
-    excluded from the FFT; multi-period FFT bins are divided by ``cycles``
-    before interpreting residues.
+    excluded before reshaping into one-period FFT blocks. The phase advance is
+    unambiguous only while
+    ``abs(drift_perturbation * dt * M * N) < pi``.
+    At least two cycles are needed to estimate cross-cycle phase advance. With
+    one cycle, spectral and CRT measurements are returned, but drift coherence
+    is unavailable and the verdict is inconclusive due to low SNR.
 
     This integer-bin interpretation is exact for coherent fine-grid tones.
     Off-grid or multi-tone spectra are only peak estimates, and CRT consistency
     alone does not establish that such a signal has no spectral drift.
     """
-    if cycles <= 0:
+    if isinstance(cycles, (bool, np.bool_)) or not isinstance(
+        cycles, (int, np.integer)
+    ):
+        raise TypeError(f"cycles must be an integer, got {type(cycles).__name__}.")
+    if cycles < 1:
         raise ValueError(f"cycles must be positive, got {cycles}.")
+    cycles = int(cycles)
 
     total_steps = cycles * (M * N)
 
@@ -532,9 +585,9 @@ def detect_spectral_drift(
 
         def _drifting_stepper(coupling: float, step_dt: float) -> None:
             base_step(coupling, step_dt)
-            # Inject uncompensated phase slip into internal rotor array
+            # Inject constant angular-velocity detuning as an exact rotor rotation.
             if hasattr(solver, "_rotor_array"):
-                # Perturb rotor array angle slightly away from SO(2) geodesic
+                # This preserves the rotor manifold and tests spectral, not manifold, drift.
                 d_phi = drift_perturbation * step_dt
                 cos_p, sin_p = math.cos(d_phi), math.sin(d_phi)
                 c0 = solver._rotor_array[:, 0].copy()
@@ -553,19 +606,15 @@ def detect_spectral_drift(
         custom_stepper=custom_stepper,
     )
 
-    # Exclude the repeated endpoint to obtain exactly `cycles` periods per channel.
+    # Exclude the repeated endpoint; each block is exactly one observation period.
     op_m = np.asarray(result.order_parameter_m)[: cycles * N]
     op_n = np.asarray(result.order_parameter_n)[: cycles * M]
+    metrics_m = wrapper._channel_block_metrics(op_m, cycles, N)
+    metrics_n = wrapper._channel_block_metrics(op_n, cycles, M)
 
-    fft_m = np.abs(np.fft.fft(op_m - np.mean(op_m)))
-    fft_n = np.abs(np.fft.fft(op_n - np.mean(op_n)))
-
-    # Channel M (stride M) observes k mod N; Channel N (stride N) observes k mod M.
-    peak_bin_m = int(np.argmax(fft_m)) if len(fft_m) > 0 else 0
-    peak_bin_n = int(np.argmax(fft_n)) if len(fft_n) > 0 else 0
-    peak_alias_m = int(np.rint(peak_bin_n / cycles)) % M
-    peak_alias_n = int(np.rint(peak_bin_m / cycles)) % N
-
+    # Channel M yields k_n (mod N); Channel N yields k_m (mod M).
+    peak_alias_n = int(metrics_m["peak_bin"])
+    peak_alias_m = int(metrics_n["peak_bin"])
     reconstructed_k = coprime_reconstruct_frequency(
         k_m=peak_alias_m,
         k_n=peak_alias_n,
@@ -573,19 +622,61 @@ def detect_spectral_drift(
         N=N,
     )
 
-    # This checks the CRT output against its input residues; it is not a drift metric.
+    coefficients_m = metrics_m["coefficients"][:, peak_alias_n]
+    coefficients_n = metrics_n["coefficients"][:, peak_alias_m]
+    phase_pairs_m = coefficients_m[1:] * np.conj(coefficients_m[:-1])
+    phase_pairs_n = coefficients_n[1:] * np.conj(coefficients_n[:-1])
+    phase_pairs = np.concatenate((phase_pairs_m, phase_pairs_n))
+    pair_sum = np.sum(phase_pairs)
+    delta_phi = float(np.angle(pair_sum))
+    pair_magnitude_sum = float(np.sum(np.abs(phase_pairs)))
+    coherence = (
+        float(np.abs(pair_sum) / pair_magnitude_sum)
+        if pair_magnitude_sum > 0.0
+        else 0.0
+    )
+    estimated_drift_rate = delta_phi / (M * N * dt)
+
+    leakage_ratio = max(
+        float(metrics_m["leakage_ratio"]), float(metrics_n["leakage_ratio"])
+    )
+    fault_injected = drift_perturbation != 0.0
+    signal_detected = abs(delta_phi) > PHI_TOL or leakage_ratio > LEAK_TOL
+    low_snr = coherence < COHERENCE_FLOOR
+    harness_ok = (signal_detected == fault_injected) and not low_snr
+    verdict = (
+        "inconclusive: low SNR"
+        if low_snr
+        else "signal detected"
+        if signal_detected
+        else "no signal detected"
+    )
+
+    # CRT maps every valid residue pair bijectively; this is plumbing only.
     res_m = abs(int(reconstructed_k % M) - peak_alias_m)
     res_n = abs(int(reconstructed_k % N) - peak_alias_n)
-    crt_residual = float(res_m + res_n)
-
-    drift_detected = crt_residual > 0 or abs(drift_perturbation) > 1e-4
+    modular_consistency = float(res_m + res_n)
 
     return {
         "reconstructed_peak_index": int(reconstructed_k),
         "peak_alias_m": peak_alias_m,
         "peak_alias_n": peak_alias_n,
-        "crt_residual": crt_residual,
-        "drift_detected": drift_detected,
+        "modular_consistency": modular_consistency,
+        "crt_residual": modular_consistency,
+        "fault_injected": fault_injected,
+        "signal_detected": signal_detected,
+        "drift_detected": signal_detected,
+        "low_snr": low_snr,
+        "verdict": verdict,
+        "harness_ok": harness_ok,
+        "estimated_drift_rate": float(estimated_drift_rate),
+        "phase_advance_per_cycle": delta_phi,
+        "spectral_coherence": coherence,
+        "leakage_ratio": leakage_ratio,
+        "leakage_ratio_m": float(metrics_m["leakage_ratio"]),
+        "leakage_ratio_n": float(metrics_n["leakage_ratio"]),
+        "averaged_spectrum_m": metrics_m["averaged_spectrum"],
+        "averaged_spectrum_n": metrics_n["averaged_spectrum"],
         "compression_ratio": result.compression_ratio,
         "sample_result": result,
     }
@@ -645,23 +736,57 @@ def _run_smoke_test() -> None:
     assert res.dense_snapshots == 78
     assert res.compression_ratio < 0.3  # > 70% data reduction
 
-    # 5. Test detect_spectral_drift diagnostic
-    solver_diag = RotorSolver(
+    # 5. Falsifiable clean/dirty detect_spectral_drift diagnostic
+    solver_clean = RotorSolver(
         n_oscillators=n_oscillators,
         natural_frequencies=omegas,
         seed=42,
     )
-    diag = detect_spectral_drift(
-        solver=solver_diag,
+    clean_diag = detect_spectral_drift(
+        solver=solver_clean,
         K=1.5,
         dt=0.01,
         M=7,
         N=11,
-        cycles=2,
+        cycles=3,
         drift_perturbation=0.0,
     )
-    assert "reconstructed_peak_index" in diag
-    assert diag["crt_residual"] == 0.0
+
+    solver_dirty = RotorSolver(
+        n_oscillators=n_oscillators,
+        natural_frequencies=omegas,
+        seed=42,
+    )
+    dirty_diag = detect_spectral_drift(
+        solver=solver_dirty,
+        K=1.5,
+        dt=0.01,
+        M=7,
+        N=11,
+        cycles=3,
+        drift_perturbation=0.5,
+    )
+
+    for label, metrics in (("CLEAN", clean_diag), ("DIRTY", dirty_diag)):
+        print(
+            f"{label}: phase_advance_per_cycle="
+            f"{metrics['phase_advance_per_cycle']:.6g}, "
+            f"spectral_coherence={metrics['spectral_coherence']:.6g}, "
+            f"leakage_ratio={metrics['leakage_ratio']:.6g}"
+        )
+
+    assert "reconstructed_peak_index" in clean_diag
+    assert not clean_diag["signal_detected"]
+    assert clean_diag["harness_ok"]
+    assert clean_diag["spectral_coherence"] > COHERENCE_FLOOR
+
+    assert dirty_diag["signal_detected"]
+    assert dirty_diag["harness_ok"]
+    # PROVISIONAL until clean/dirty calibration; 5% relative rate bound as specified.
+    expected_drift_rate = 0.5 * 0.01
+    assert np.isclose(
+        dirty_diag["estimated_drift_rate"], expected_drift_rate, rtol=0.05
+    )
 
     print("✅ Coprime Sampler & CRT smoke tests passed.")
 
