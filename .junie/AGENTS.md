@@ -253,7 +253,7 @@ Modules follow the structural template defined in `docs/developer/HOUSE_RULES.md
 - **Explicit `__init__.py` Exports**: Subpackages must define explicit `__all__` lists without wildcard imports.
 - **Centralized Constants**: Canonical solver aliases and options reside in `kuramoto.solver_types` to eliminate duplication across CLI, models, and solvers.
 - **Modern NumPy RNG**: Prefer `np.random.default_rng(seed)` or `kuramoto.utils.get_rng(seed)` over legacy `np.random.seed()`.
-- **Commit hygiene**: Stage intended files selectively; do not stage `.idea/workspace.xml` IDE state unless explicitly requested. It is tracked, so `.gitignore` cannot suppress its changes.
+- **Commit hygiene**: `.idea/workspace.xml` is ignored and untracked; do not re-add or stage IDE workspace state unless explicitly requested. Stage intended project files selectively.
 
 ### 3.4 Key Subsystem Architecture
 
