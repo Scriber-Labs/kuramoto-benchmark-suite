@@ -1322,7 +1322,7 @@ class RotorSolver:
             lte = self._estimate_lte(w1, w2, dt)
 
         elif self.dim == 3:
-            v12_1, v13_1, v23_1 = self.compute_bivector_omega_3d(y0, K)
+            v12_1, v13_1, v23_1 = self._compute_bivector_omega_3d(y0, K)
             y_pred = self._apply_bivector_step_3d(y0, v12_1, v13_1, v23_1, dt)
 
             v12_2, v13_2, v23_2 = self._compute_bivector_omega_3d(y_pred, K)
