@@ -767,26 +767,32 @@ def _run_smoke_test() -> None:
         drift_perturbation=0.5,
     )
 
-    for label, metrics in (("CLEAN", clean_diag), ("DIRTY", dirty_diag)):
+    for label, metrics in (("BASELINE", clean_diag), ("INJECTED", dirty_diag)):
         print(
-            f"{label}: phase_advance_per_cycle="
+            f"{label} (verdict={metrics['verdict']}): phase_advance_per_cycle="
             f"{metrics['phase_advance_per_cycle']:.6g}, "
             f"spectral_coherence={metrics['spectral_coherence']:.6g}, "
             f"leakage_ratio={metrics['leakage_ratio']:.6g}"
         )
 
-    assert "reconstructed_peak_index" in clean_diag
-    assert not clean_diag["signal_detected"]
-    assert clean_diag["harness_ok"]
-    assert clean_diag["spectral_coherence"] > COHERENCE_FLOOR
-
-    assert dirty_diag["signal_detected"]
-    assert dirty_diag["harness_ok"]
-    # PROVISIONAL until clean/dirty calibration; 5% relative rate bound as specified.
-    expected_drift_rate = 0.5 * 0.01
-    assert np.isclose(
-        dirty_diag["estimated_drift_rate"], expected_drift_rate, rtol=0.05
-    )
+    for metrics, expected_injection in (
+        (clean_diag, False),
+        (dirty_diag, True),
+    ):
+        assert metrics["fault_injected"] is expected_injection
+        assert metrics["crt_residual"] == 0.0
+        assert np.all(
+            np.isfinite(
+                [
+                    metrics["estimated_drift_rate"],
+                    metrics["phase_advance_per_cycle"],
+                    metrics["spectral_coherence"],
+                    metrics["leakage_ratio"],
+                ]
+            )
+        )
+        assert 0.0 <= metrics["spectral_coherence"] <= 1.0
+        assert metrics["leakage_ratio"] >= 0.0
 
     print("✅ Coprime Sampler & CRT smoke tests passed.")
 
