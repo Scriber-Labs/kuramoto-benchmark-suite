@@ -182,6 +182,16 @@ def test_step_rkmk4_standalone():
     assert np.allclose(norms, 1.0, atol=1e-12)
 
 
+def test_step_predictor_corrector_dim3_is_finite():
+    """Verify the 3D predictor-corrector step completes with finite output."""
+    solver = RotorSolver(n_oscillators=4, dim=3, seed=42)
+
+    updated_rotors, lte = solver.step_predictor_corrector(K=1.0, dt=0.01)
+
+    assert np.all(np.isfinite(updated_rotors))
+    assert np.isfinite(lte)
+
+
 def test_step_dopri54_and_adaptive_invariants():
     """Verify Dormand-Prince 5(4) Lie-group stepper order, norm conservation, and time-reversibility."""
     N = 4

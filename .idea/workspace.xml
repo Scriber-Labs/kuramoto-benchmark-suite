@@ -15,9 +15,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="9ce3075e-b2ac-4913-8de3-e75bf968c6d6" name="Changes" comment="Remove Scriber Core submodule integration&#10;&#10;Use the installed Eigenscribe package for shared palettes and CLI utilities, and update related imports, styling references, and developer documentation. Remove submodule configuration and CI installation, adjust boilerplate export checks, and refresh IDE workspace metadata.">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/kuramoto/solvers/rotor.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/kuramoto/solvers/rotor.py" afterDir="false" />
+    <list default="true" id="9ce3075e-b2ac-4913-8de3-e75bf968c6d6" name="Changes" comment="Fix 3D rotor bivector evaluation&#10;&#10;Use the internal 3D bivector-frequency helper in the predictor-corrector step and refresh IDE workspace metadata.">
+      <change beforePath="$PROJECT_DIR$/.junie/AGENTS.md" beforeDir="false" afterPath="$PROJECT_DIR$/.junie/AGENTS.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_ga_rotor_invariants.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_ga_rotor_invariants.py" afterDir="false" />
     </list>
     <list id="72ccbe0a-df50-4b75-9fa9-163f6ffa9b4f" name="77777777777" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -392,14 +393,6 @@
       <workItem from="1768327246371" duration="1009000" />
       <workItem from="1768328567233" duration="420000" />
       <workItem from="1795458671947" duration="5554000" />
-    </task>
-    <task id="LOCAL-00058" summary="cli update">
-      <option name="closed" value="true" />
-      <created>1793094285422</created>
-      <option name="number" value="00058" />
-      <option name="presentableId" value="LOCAL-00058" />
-      <option name="project" value="LOCAL" />
-      <updated>1793094285422</updated>
     </task>
     <task id="LOCAL-00059" summary="cli update">
       <option name="closed" value="true" />
@@ -785,14 +778,21 @@
       <option name="project" value="LOCAL" />
       <updated>1796520550562</updated>
     </task>
-    <option name="localTasksCounter" value="107" />
+    <task id="LOCAL-00107" summary="Fix 3D rotor bivector evaluation&#10;&#10;Use the internal 3D bivector-frequency helper in the predictor-corrector step and refresh IDE workspace metadata.">
+      <option name="closed" value="true" />
+      <created>1796529577264</created>
+      <option name="number" value="00107" />
+      <option name="presentableId" value="LOCAL-00107" />
+      <option name="project" value="LOCAL" />
+      <updated>1796529577264</updated>
+    </task>
+    <option name="localTasksCounter" value="108" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Add TSE plots theme and style bridge" />
     <MESSAGE value="Update .idea/workspace.xml and .scriber-core submodule reference" />
     <MESSAGE value="Update Problem 16 notebook gradient presets and clean up IDE workspace&#10;&#10;- Replace hardcoded gradient preset references (purple_gradient,&#10;  green_gradient) with named presets (eigenscribe-1, eigenscribe-2)&#10;  in the Extended GCD trace output in problem-16-coding-task.ipynb&#10;- Remove stale .idea/kuramoto-dash-app.iml module file&#10;- Update .idea/workspace.xml task history and recent run configuration" />
     <MESSAGE value="Refactor CLI style module into Scriber Core 4-layer token subpackage&#10;&#10;- Split monolithic style.py into kuramoto/cli/style/ package with&#10;  types, palettes, color_utils, gradients, layout, messages, and domain modules&#10;- Migrate color palettes to scriber_core.frontend.colors imports&#10;- Add TrueColor gradient engine with eigenscribe-1/2 presets&#10;- Add benchmark results and validation plot artifacts" />
@@ -817,7 +817,8 @@
     <MESSAGE value="Strengthen coprime diagnostics smoke checks&#10;&#10;Label baseline and injected diagnostics with verdicts; validate fault status, CRT residuals, and metric bounds. Refresh IDE workspace metadata." />
     <MESSAGE value="  &#10;Resolve coprime drift injection through sampler stepper&#10;&#10;Use the wrapper’s method resolver for injected drift and test resolved steppers across integration methods. Add styled coprime smoke-test output and refresh IDE workspace metadata." />
     <MESSAGE value="Remove Scriber Core submodule integration&#10;&#10;Use the installed Eigenscribe package for shared palettes and CLI utilities, and update related imports, styling references, and developer documentation. Remove submodule configuration and CI installation, adjust boilerplate export checks, and refresh IDE workspace metadata." />
-    <option name="LAST_COMMIT_MESSAGE" value="Remove Scriber Core submodule integration&#10;&#10;Use the installed Eigenscribe package for shared palettes and CLI utilities, and update related imports, styling references, and developer documentation. Remove submodule configuration and CI installation, adjust boilerplate export checks, and refresh IDE workspace metadata." />
+    <MESSAGE value="Fix 3D rotor bivector evaluation&#10;&#10;Use the internal 3D bivector-frequency helper in the predictor-corrector step and refresh IDE workspace metadata." />
+    <option name="LAST_COMMIT_MESSAGE" value="Fix 3D rotor bivector evaluation&#10;&#10;Use the internal 3D bivector-frequency helper in the predictor-corrector step and refresh IDE workspace metadata." />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$rigorous_benchmarks.coverage" NAME="rigorous_benchmarks Coverage Results" MODIFIED="1795181436507" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/scripts" />

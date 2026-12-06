@@ -40,6 +40,8 @@ We specialize in **ZBW (Zitterbewegung) Ensembles**—mesoscopic systems driven 
 
 ## 🛠️ Setup and Installation
 
+The `scriber-core` Git submodule was removed in `887b7e2`. Eigenscribe utilities are distributed as `scriber-core` and imported as `eigenscribe`; the project dependency ensures both installation options below install it. For standalone smoke tests outside those install flows, run `python -m pip install scriber-core` first.
+
 ### Option A: Using `uv` (Recommended)
 
 ```bash
