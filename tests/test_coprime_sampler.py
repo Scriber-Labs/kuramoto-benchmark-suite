@@ -203,9 +203,12 @@ def test_coprime_gold_standard_baseline_comparison():
 
 
 def test_coprime_drift_amplification_diagnostic():
-    """Verify the diagnostic reports whether an explicit drift was injected."""
+    """Verify drift detection for a coherent tone with and without injection."""
     n_oscillators = 10
-    omegas = np.linspace(0.8, 1.2, n_oscillators)
+    M, N = 7, 11
+    dt = 0.01
+    coherent_frequency = 2.0 * np.pi / (M * N * dt)
+    omegas = np.full(n_oscillators, coherent_frequency)
 
     # Case 1: Clean geometric integration without uncompensated drift
     solver_clean = RotorSolver(
@@ -215,10 +218,10 @@ def test_coprime_drift_amplification_diagnostic():
     )
     diag_clean = detect_spectral_drift(
         solver=solver_clean,
-        K=1.0,
-        dt=0.01,
-        M=7,
-        N=11,
+        K=0.0,
+        dt=dt,
+        M=M,
+        N=N,
         cycles=2,
         drift_perturbation=0.0,
     )
@@ -233,14 +236,56 @@ def test_coprime_drift_amplification_diagnostic():
     )
     diag_drifting = detect_spectral_drift(
         solver=solver_drifting,
-        K=1.0,
-        dt=0.01,
-        M=7,
-        N=11,
+        K=0.0,
+        dt=dt,
+        M=M,
+        N=N,
         cycles=2,
         drift_perturbation=5.0,  # strong perturbation
     )
     assert diag_drifting["drift_detected"]
+
+
+@pytest.mark.parametrize(
+    ("method", "expected_step_name"),
+    [
+        ("rkmk4", "step_rkmk4"),
+        ("dopri54", "step_dopri54"),
+        ("geometric", "step_euler_vectorized_geometric"),
+        ("standard", "step_euler"),
+    ],
+)
+def test_spectral_drift_injection_uses_resolved_stepper(
+    monkeypatch, method, expected_step_name
+):
+    """Use the same resolved base stepper for normal and drift-injected runs."""
+    solver = RotorSolver(
+        n_oscillators=4,
+        natural_frequencies=np.ones(4),
+        seed=42,
+    )
+    expected_step = getattr(solver, expected_step_name)
+    calls = 0
+
+    def tracked_step(K, dt):
+        nonlocal calls
+        calls += 1
+        return expected_step(K, dt)
+
+    monkeypatch.setattr(solver, expected_step_name, tracked_step)
+
+    detect_spectral_drift(
+        solver=solver,
+        K=1.0,
+        dt=0.01,
+        M=3,
+        N=5,
+        cycles=1,
+        drift_perturbation=0.01,
+        method=method,
+    )
+
+    assert calls == 3 * 5
 
 
 @pytest.mark.parametrize(

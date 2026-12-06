@@ -578,10 +578,12 @@ def detect_spectral_drift(
 
     total_steps = cycles * (M * N)
 
+    wrapper = CoprimeSamplerWrapper(solver=solver, M=M, N=N, record_phases=False)
+
     # Custom stepper if drift perturbation is applied
     custom_stepper = None
     if abs(drift_perturbation) > 0.0:
-        base_step = getattr(solver, f"step_euler_{method}", solver.step_euler_fast)
+        base_step = wrapper._resolve_stepper(method, custom_stepper=None)
 
         def _drifting_stepper(coupling: float, step_dt: float) -> None:
             base_step(coupling, step_dt)
@@ -597,7 +599,6 @@ def detect_spectral_drift(
 
         custom_stepper = _drifting_stepper
 
-    wrapper = CoprimeSamplerWrapper(solver=solver, M=M, N=N, record_phases=False)
     result = wrapper.simulate(
         K=K,
         dt=dt,
@@ -691,7 +692,21 @@ def _run_smoke_test() -> None:
     """
     Run smoke tests for coprime sampler wrapper and CRT frequency reconstruction.
     """
-    print("💨 Running Coprime Sampler & CRT smoke tests...")
+    # 0. scriber-core imports
+
+    from eigenscribe.cli import ansi_color
+    from eigenscribe.frontend import COLOR_PALETTE, GRADIENT_PRESETS, multi_gradient
+
+    eigenscribe_gradient = GRADIENT_PRESETS["eigenscribe"]
+    sunset_gradient = GRADIENT_PRESETS["sunset"]
+    green_gradient = GRADIENT_PRESETS["green_gradient"]
+
+    print(
+        multi_gradient(
+            "👟💨 Running Coprime Sampler & CRT smoke tests...",
+             eigenscribe_gradient
+        )
+    )
 
     # 1. Test Extended GCD and Bezout identity
     g, a, b = extended_gcd(7, 11)
@@ -794,7 +809,12 @@ def _run_smoke_test() -> None:
         assert 0.0 <= metrics["spectral_coherence"] <= 1.0
         assert metrics["leakage_ratio"] >= 0.0
 
-    print("✅ Coprime Sampler & CRT smoke tests passed.")
+    print(
+        multi_gradient(
+            "✅ 🎉 Coprime Sampler & CRT smoke tests passed.",
+            GRADIENT_PRESETS["green_gradient"],
+        )
+    )
 
 
 # ---------------------------------------------------------------------------- #
