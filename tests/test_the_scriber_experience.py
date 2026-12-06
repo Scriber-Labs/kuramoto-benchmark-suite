@@ -176,7 +176,7 @@ def test_mermaid_template_factories(tmp_path):
 
     # Export test
     written = export_all_boilerplates(root_dir=tmp_path)
-    assert len(written) == 3
+    assert len(written) == 2
     for p in written:
         assert p.exists()
         assert p.stat().st_size > 500

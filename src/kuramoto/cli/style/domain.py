@@ -56,22 +56,22 @@ def _ansi_truecolor(rgb: tuple[int, int, int], val: int | str) -> str:
 
 
 def style_coprime_term(val: int | str) -> str:
-    """Color (a, b) coprime terms in electric_blue from the Scriber Core palette."""
+    """Color (a, b) coprime terms in electric_blue from the Eigenscribe palette."""
     return _ansi_truecolor(_COPRIME_TERM, val)
 
 
 def style_coprime_gcd(val: int | str) -> str:
-    """Color k_true (reconstructed frequency) in vivid_pink from the Scriber Core palette."""
+    """Color k_true (reconstructed frequency) in vivid_pink from the Eigenscribe palette."""
     return _ansi_truecolor(_COPRIME_GCD, val)
 
 
 def style_coprime_coeff(val: int | str) -> str:
-    """Color Bézout coefficients (a, b) in brigh_green from the Scriber Core palette."""
+    """Color Bézout coefficients (a, b) in brigh_green from the Eigenscribe palette."""
     return _ansi_truecolor(_COPRIME_COEFF, val)
 
 
 def style_coprime_remainder(val: int | str) -> str:
-    """Color observed remainders (k_m, k_n) in coral_orange from the Scriber Core palette."""
+    """Color observed remainders (k_m, k_n) in coral_orange from the Eigenscribe palette."""
     return _ansi_truecolor(_COPRIME_REMAINDER, val)
 
 

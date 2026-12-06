@@ -1,7 +1,7 @@
 """
 src/kuramoto/cli/style
 
-Semantic CLI output styling — re-exports from scriber_core for common messaging,
+Semantic CLI output styling — re-exports from Eigenscribe for common messaging,
 plus domain-specific extensions (network, quantum, rotor, ZBW, coprime) and
 gradient presets unique to the Kuramoto Benchmark Suite.
 
@@ -14,7 +14,7 @@ from __future__ import annotations
 import os
 import sys
 
-# Re-exports from scriber_core — canonical messaging, palettes, and color utilities
+# Re-exports from Eigenscribe — canonical messaging, palettes, and color utilities
 from eigenscribe.cli.messaging import (
     EIGENSCRIBE_PALETTE,
     STYLE_MAP,
@@ -45,7 +45,7 @@ from .gradients import PRESETS, cli_gradient
 from .messages import cli_coprime, cli_network, cli_quantum, cli_rotor, cli_zbw
 
 
-# Local implementations for functions not yet in scriber_core
+# Local implementations for Kuramoto-specific functions
 def cli_section(title: str) -> None:
     """Print a section header with decorative borders."""
     import click

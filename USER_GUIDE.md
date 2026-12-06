@@ -380,7 +380,6 @@ uv run pytest tests/test_coprime.py
 
 ```text
 kuramoto-benchmark-suite/
-├── .scriber-core/                     # Canonical Scriber Core house rules & templates (Submodule)
 ├── boilerplates/                      # Eigenscribe design & diagram boilerplates
 │   └── mermaid/
 │       └── boilerplate_diagram.mmd    # Canonical Eigenscribe Mermaid architecture blueprint

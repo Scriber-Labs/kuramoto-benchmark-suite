@@ -1,7 +1,7 @@
 """
 messages.py
 
-Domain-specific CLI messages with emojis — extends scriber_core messaging
+Domain-specific CLI messages with emojis — extends Eigenscribe messaging
 with Kuramoto-specific semantic levels (network, quantum, rotor, ZBW, coprime).
 
 Author: Eigenscribe

@@ -692,19 +692,12 @@ def _run_smoke_test() -> None:
     """
     Run smoke tests for coprime sampler wrapper and CRT frequency reconstruction.
     """
-    # 0. scriber-core imports
-
-    from eigenscribe.cli import ansi_color
-    from eigenscribe.frontend import COLOR_PALETTE, GRADIENT_PRESETS, multi_gradient
-
-    eigenscribe_gradient = GRADIENT_PRESETS["eigenscribe"]
-    sunset_gradient = GRADIENT_PRESETS["sunset"]
-    green_gradient = GRADIENT_PRESETS["green_gradient"]
+    from eigenscribe.frontend import GRADIENT_PRESETS, multi_gradient
 
     print(
         multi_gradient(
             "👟💨 Running Coprime Sampler & CRT smoke tests...",
-             eigenscribe_gradient
+             GRADIENT_PRESETS["eigenscribe"]
         )
     )
 

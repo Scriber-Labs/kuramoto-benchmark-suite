@@ -14,7 +14,7 @@ The `kuramoto` CLI is engineered as a unified research terminal providing high-p
 - **Spectral Analytics**: Instant Fourier amplitude variability, Fourier convergence, and Power Spectral Density (PSD) analysis.
 - **Sub-Nyquist & Mesoscale Dynamics**: ZBW ($\phi$-shield) golden-ratio frequency grids, coprime adjacency lattices, and external macroscopic LED driving fields.
 - **Dash Ecosystem Interoperability**: Enriched JSON telemetry streaming (`dash-export`) for the `kuramoto-dash-app`.
-- **Scriber Core Semantic Palette**: ANSI 256 / Truecolor output with high-contrast attention anchors (`cli_info`, `cli_network`, `cli_quantum`, `cli_rotor`, `cli_success`, `cli_warning`, `cli_error`).
+- **Eigenscribe Semantic Palette**: ANSI 256 / Truecolor output with high-contrast attention anchors (`cli_info`, `cli_network`, `cli_quantum`, `cli_rotor`, `cli_success`, `cli_warning`, `cli_error`).
 
 ---
 
@@ -224,7 +224,7 @@ kuramoto time data/rotor_rkmk4.npz -o plots/time_series.png --title "RKMK4 Phase
 ---
 
 #### 🌐 `network`
-Visualize network graph topology with node color-coding matching the Scriber Core palette and graph layout metrics.
+Visualize network graph topology with node color-coding matching the Eigenscribe palette and graph layout metrics.
 
 ```bash
 kuramoto network data/rotor_rkmk4.npz -o plots/network_topology.png

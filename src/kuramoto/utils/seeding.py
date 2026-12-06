@@ -1,6 +1,4 @@
 # src/kuramoto/utils/seeding.py
-# Canonical source: scriber-core/templates/seeding.py
-# Synced: 2026-10-23 -- do not edit locally without syncing upstream
 """
 seeding.py
 

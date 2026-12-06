@@ -3,7 +3,7 @@
 crt_stride_visualization.py
 
 CRT coprime-stride visualization module for the Kuramoto benchmark suite: diagnostic-first figures wrapped around a
-memory-saving snapshot  mechanism, rendered with the scriber-core color palette.
+memory-saving snapshot mechanism, rendered with the Eigenscribe color palette.
 
 What each figure answers
 ------------------------
@@ -38,18 +38,14 @@ from __future__ import annotations
 
 from typing import Callable, Final, TypeAlias
 
-import numpy as np
-from numpy.typing import NDArray
-
 import matplotlib.patheffects as path_effects
 import matplotlib.pyplot as plt
-from matplotlib.axes import Axes
-from matplotlib.colors import LinearSegmentedColormap
-
+import numpy as np
 from eigenscribe.frontend.colors import COLOR_PALETTE, hex_to_rgb
 from eigenscribe.frontend.gradients import GRADIENT_PRESETS, multi_gradient
-
-
+from matplotlib.axes import Axes
+from matplotlib.colors import LinearSegmentedColormap
+from numpy.typing import NDArray
 
 # -----------------------------------------------------------------------------------------------------------
 # 🎭 Typing helpers / protocols / constants (define once, use Final)
@@ -111,7 +107,7 @@ HITMAP_STOPS: Final[tuple[HexColor, ...]] = (
 def hex_to_rgb01(hex_color: str) -> RGB01:
     """Normalize a six-digit hex color to an (R, G, B) tuple in [0, 1].
 
-    Delegates to `hex_to_rgb` from scriber_core.frontend.colors and divides
+    Delegates to `hex_to_rgb` from `eigenscribe.frontend.colors` and divides
     each channel by 255.0 to produce unit-range floats suitable for
     matplotlib color triples.
 
@@ -135,7 +131,7 @@ def hex_to_rgb01(hex_color: str) -> RGB01:
 
 
 def load_palette_engine() -> tuple[PaletteLoader, bool]:
-    """Wire the color engine to colors.py in the scriber-core package when available.
+    """Wire the color engine to colors.py from the Eigenscribe package when available.
 
     Prefers the eigenscribe golden-ratio gradient engine (golden easing across color transitions);
     falls back to plain linear interpolation through the same stops so the module is standalone importable.
@@ -147,7 +143,7 @@ def load_palette_engine() -> tuple[PaletteLoader, bool]:
         tests and figures).
     """
     try:
-        import scriber_core.frontend.colors as cs
+        import eigenscribe.frontend.colors as cs
 
         def golden_loader(stops: list[HexColor], n: int) -> list[RGB01]:
             rgb255 = cs.generate_golden_ratio_gradient(stops, length=n)

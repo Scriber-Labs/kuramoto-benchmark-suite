@@ -16,7 +16,7 @@ We specialize in **ZBW (Zitterbewegung) Ensembles**—mesoscopic systems driven 
 - **Complex Topologies:** Unified network generator supporting Ring, Small-World (Watts-Strogatz), Tree of Life, Bipartite, Erdős–Rényi, and Complete graphs.
 - **Spectral Analytics & Diagnostics:** Fast Fourier Transform (FFT) amplitude convergence/variability, Power Spectral Density (PSD) diagnostics, and macroscopic order parameter computation $r(t) = \lvert\frac{1}{N}\sum_j e^{i\theta_j}\rvert$.
 - **Dash Telemetry Pipeline:** High-speed JSON serialization computing sliding-window frequency locking fraction and mean-field phase $\psi(t) = \operatorname{arg}(\frac{1}{N}\sum_j e^{i\theta_j})$.
-- **Visual Identity:** Powered by the **Scriber Core** 4-layer design token styling palette (`cli_info`, `cli_network`, `cli_quantum`, `cli_rotor`, `cli_success`, `cli_warning`, `cli_error`) for publication-ready plots.
+- **Visual Identity:** Powered by the **Eigenscribe** 4-layer design-token styling palette (`cli_info`, `cli_network`, `cli_quantum`, `cli_rotor`, `cli_success`, `cli_warning`, `cli_error`) for publication-ready plots.
 
 ---
 
@@ -201,7 +201,7 @@ A living laboratory of interactive research notebooks, verification suites, and 
 - [`sanity_checks.ipynb`](notebooks/verification-infrastructure/sanity_checks.ipynb): Automated checks validating $\operatorname{Cl}_{2,0}(\mathbb{R})$ rotor invariants, energy conservation, and time-reversibility.
 - [`failure_modes.ipynb`](notebooks/verification-infrastructure/failure_modes.ipynb): Stability boundaries, Nyquist under-resolution, and step-size controller limits.
 - [`qiskit_hybrid_kuramoto_pipeline.ipynb`](notebooks/ai_generated/qiskit_hybrid_kuramoto_pipeline.ipynb): Mapping oscillator phases to Bloch sphere rotations with $\mathcal{O}(1)$ circuit depth.
-- [`styling_and_visuals_demo.ipynb`](notebooks/ai_generated/styling_and_visuals_demo.ipynb): Scriber Core 4-layer design token visualization showcase.
+- [`styling_and_visuals_demo.ipynb`](notebooks/ai_generated/styling_and_visuals_demo.ipynb): Eigenscribe 4-layer design-token visualization showcase.
 
 ---
 

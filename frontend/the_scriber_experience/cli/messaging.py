@@ -2,7 +2,7 @@
 """
 messaging.py
 
-Semantic CLI output styling following Scriber Core and Eigenscribe 4-layer token standards.
+Semantic CLI output styling following Eigenscribe 4-layer token standards.
 (Originally adapted from ../boilerplates/python/cli_style_boilerplate.py)
 
 Provides a ready-to-use Eigenscribe 256-color terminal palette with automatic

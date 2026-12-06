@@ -15,10 +15,33 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="9ce3075e-b2ac-4913-8de3-e75bf968c6d6" name="Changes" comment="Strengthen coprime diagnostics smoke checks&#10;&#10;Label baseline and injected diagnostics with verdicts; validate fault status, CRT residuals, and metric bounds. Refresh IDE workspace metadata.">
+    <list default="true" id="9ce3075e-b2ac-4913-8de3-e75bf968c6d6" name="Changes" comment="  &#10;Resolve coprime drift injection through sampler stepper&#10;&#10;Use the wrapper’s method resolver for injected drift and test resolved steppers across integration methods. Add styled coprime smoke-test output and refresh IDE workspace metadata.">
+      <change beforePath="$PROJECT_DIR$/.github/workflows/ci.yml" beforeDir="false" afterPath="$PROJECT_DIR$/.github/workflows/ci.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitmodules" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.junie/AGENTS.md" beforeDir="false" afterPath="$PROJECT_DIR$/.junie/AGENTS.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.junie/plans/style-submodule-descriptions.md" beforeDir="false" afterPath="$PROJECT_DIR$/.junie/plans/style-submodule-descriptions.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/USER_GUIDE.md" beforeDir="false" afterPath="$PROJECT_DIR$/USER_GUIDE.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/developer/HOUSE_RULES.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/developer/HOUSE_RULES.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/developer/css_boilerplate.css" beforeDir="false" afterPath="$PROJECT_DIR$/docs/developer/css_boilerplate.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/developer/preview.html" beforeDir="false" afterPath="$PROJECT_DIR$/docs/developer/preview.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/roadmap/STYLING_AND_VISUALS/cli_color_styling.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/roadmap/STYLING_AND_VISUALS/cli_color_styling.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/user-guide/CLI_USER_GUIDE.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/user-guide/CLI_USER_GUIDE.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/the_scriber_experience/cli/messaging.py" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/the_scriber_experience/cli/messaging.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/the_scriber_experience/theme.py" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/the_scriber_experience/theme.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS/crt_stride_visualization.py" beforeDir="false" afterPath="$PROJECT_DIR$/notebooks/practice-problems/SECTION_C/CODING_TASKS/crt_stride_visualization.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pyproject.toml" beforeDir="false" afterPath="$PROJECT_DIR$/pyproject.toml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/validate_ga_rotor_metrics.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/validate_ga_rotor_metrics.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/kuramoto/cli/style/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/kuramoto/cli/style/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/kuramoto/cli/style/domain.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/kuramoto/cli/style/domain.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/kuramoto/cli/style/gradients.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/kuramoto/cli/style/gradients.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/kuramoto/cli/style/messages.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/kuramoto/cli/style/messages.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/kuramoto/cli/utils.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/kuramoto/cli/utils.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/kuramoto/solvers/coprime.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/kuramoto/solvers/coprime.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_coprime_sampler.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_coprime_sampler.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/kuramoto/utils/seeding.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/kuramoto/utils/seeding.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_the_scriber_experience.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_the_scriber_experience.py" afterDir="false" />
     </list>
     <list id="72ccbe0a-df50-4b75-9fa9-163f6ffa9b4f" name="77777777777" comment="" />
     <option name="SHOW_DIALOG" value="false" />
@@ -66,61 +89,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.2740805462571233E-34" />
-      <entry key="MS500" value="3.29621847575573E-7" />
-      <entry key="S2" value="0.0644928643970262" />
-      <entry key="S5" value="0.7641656871845985" />
-      <entry key="S10" value="1.7691402484334846" />
-      <entry key="S30" value="4.462439120615913" />
-      <entry key="S60" value="8.506553790802595" />
-      <entry key="M2" value="15.100106540472881" />
-      <entry key="M5" value="37.06782760127831" />
-      <entry key="M10" value="79.17412307281894" />
-      <entry key="M15" value="124.19411471317574" />
-      <entry key="M30" value="247.9004350322547" />
-      <entry key="H1" value="428.0903966713382" />
-      <entry key="H2" value="692.2117955135019" />
-      <entry key="H4" value="1320.1751983192744" />
-      <entry key="D1" value="9026.272333321713" />
-      <entry key="W1" value="30078.300011473435" />
+      <entry key="MS100" value="1.0092251990764334" />
+      <entry key="MS500" value="1.6891457645105754" />
+      <entry key="S2" value="4.907042812929121" />
+      <entry key="S5" value="9.5989681980984" />
+      <entry key="S10" value="13.151227938989692" />
+      <entry key="S30" value="16.70675221087077" />
+      <entry key="S60" value="17.80379225278771" />
+      <entry key="M2" value="18.544616441915938" />
+      <entry key="M5" value="30.84275044936444" />
+      <entry key="M10" value="87.21485663977512" />
+      <entry key="M15" value="151.84129699909278" />
+      <entry key="M30" value="322.1171077860175" />
+      <entry key="H1" value="562.3523035355873" />
+      <entry key="H2" value="882.3792661801748" />
+      <entry key="H4" value="1532.7051233919497" />
+      <entry key="D1" value="9235.414629255094" />
+      <entry key="W1" value="30368.413599276995" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000040546252227" />
-      <entry key="S2" value="1.0448744669679018" />
-      <entry key="S5" value="1.2944322001114998" />
-      <entry key="S10" value="1.6432772536415852" />
-      <entry key="S30" value="2.7514262870140236" />
-      <entry key="S60" value="3.7954005676636946" />
-      <entry key="M2" value="5.077777542814168" />
-      <entry key="M5" value="7.41163414291165" />
-      <entry key="M10" value="9.563286102838752" />
-      <entry key="M15" value="10.931840386420795" />
-      <entry key="M30" value="13.31450313634701" />
-      <entry key="H1" value="15.637475515584237" />
-      <entry key="H2" value="18.409280640360514" />
-      <entry key="H4" value="28.378632163310403" />
-      <entry key="D1" value="183.50554761143556" />
-      <entry key="W1" value="423.74810243480647" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="2.292994295194859E-261" />
+      <entry key="S5" value="5.548316021550447E-105" />
+      <entry key="S10" value="7.448704595059872E-53" />
+      <entry key="S30" value="4.2420638056173396E-18" />
+      <entry key="S60" value="2.379624698205567E-9" />
+      <entry key="M2" value="9.093584628393347E-5" />
+      <entry key="M5" value="0.09145189952001033" />
+      <entry key="M10" value="1.1155454025858695" />
+      <entry key="M15" value="2.706065428429513" />
+      <entry key="M30" value="6.9848734793962635" />
+      <entry key="H1" value="11.900340043262618" />
+      <entry key="H2" value="16.758086833627942" />
+      <entry key="H4" value="27.51736661162892" />
+      <entry key="D1" value="182.45337024250694" />
+      <entry key="W1" value="424.7395772706105" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.0010322441802357225" />
-      <entry key="MS500" value="0.25278923513008333" />
-      <entry key="S2" value="0.7968941468879921" />
-      <entry key="S5" value="1.8506796419557752" />
-      <entry key="S10" value="3.255059837729699" />
-      <entry key="S30" value="7.120277711641522" />
-      <entry key="S60" value="12.230136829450478" />
-      <entry key="M2" value="20.117591519390604" />
-      <entry key="M5" value="44.4269186015846" />
-      <entry key="M10" value="88.69480966734949" />
-      <entry key="M15" value="135.09060537542143" />
-      <entry key="M30" value="261.1909720576299" />
-      <entry key="H1" value="443.7115746852123" />
-      <entry key="H2" value="710.6091313234188" />
-      <entry key="H4" value="1348.5400747602905" />
-      <entry key="D1" value="9209.757017632639" />
-      <entry key="W1" value="30502.03708685512" />
+      <entry key="MS100" value="0.9613693026826061" />
+      <entry key="MS500" value="1.6727394496735617" />
+      <entry key="S2" value="4.895011113787709" />
+      <entry key="S5" value="9.589064031154257" />
+      <entry key="S10" value="13.144238475457177" />
+      <entry key="S30" value="16.703722710686876" />
+      <entry key="S60" value="17.802167992839472" />
+      <entry key="M2" value="18.54385840277709" />
+      <entry key="M5" value="30.933148008410004" />
+      <entry key="M10" value="88.3255209645794" />
+      <entry key="M15" value="154.5390641111383" />
+      <entry key="M30" value="329.0901791157965" />
+      <entry key="H1" value="574.2410241718095" />
+      <entry key="H2" value="899.1271701037566" />
+      <entry key="H4" value="1560.2098247483602" />
+      <entry key="D1" value="9417.847441757765" />
+      <entry key="W1" value="30793.14217012251" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -393,14 +416,6 @@
       <workItem from="1768327246371" duration="1009000" />
       <workItem from="1768328567233" duration="420000" />
       <workItem from="1795458671947" duration="5554000" />
-    </task>
-    <task id="LOCAL-00056" summary="updated rotor integrator">
-      <option name="closed" value="true" />
-      <created>1793088101468</created>
-      <option name="number" value="00056" />
-      <option name="presentableId" value="LOCAL-00056" />
-      <option name="project" value="LOCAL" />
-      <updated>1793088101468</updated>
     </task>
     <task id="LOCAL-00057" summary="cli update">
       <option name="closed" value="true" />
@@ -786,14 +801,21 @@
       <option name="project" value="LOCAL" />
       <updated>1796517008494</updated>
     </task>
-    <option name="localTasksCounter" value="105" />
+    <task id="LOCAL-00105" summary="  &#10;Resolve coprime drift injection through sampler stepper&#10;&#10;Use the wrapper’s method resolver for injected drift and test resolved steppers across integration methods. Add styled coprime smoke-test output and refresh IDE workspace metadata.">
+      <option name="closed" value="true" />
+      <created>1796518315954</created>
+      <option name="number" value="00105" />
+      <option name="presentableId" value="LOCAL-00105" />
+      <option name="project" value="LOCAL" />
+      <updated>1796518315954</updated>
+    </task>
+    <option name="localTasksCounter" value="106" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Refresh coprime coding task notebook and CLI gradient presets&#10;&#10;- Replace hardcoded gradient preset references with named presets&#10;(eigenscribe-1, green_gradient) in problem-16-coding-task.ipynb and&#10;add styled output formatting for Extended GCD trace&#10;- Register green_gradient preset from GRADIENT_PRESETS in&#10;cli/style.py gradient map&#10;- Update notebook execution timestamps and benchmark data files" />
     <MESSAGE value="Centralize visualization colors from scriber_core palette and extend color registry&#10;&#10;- Replace hardcoded hex literals in analysis/viz.py design tokens and&#10;  PROJECT_COLORS with named lookups from scriber_core.frontend.COLOR_PALETTE&#10;- Add new color entries to COLOR_PALETTE (greens, purples, oranges, neutrals)&#10;- Add Problem 17 on CRT reconstruction to section-c1.md practice problems" />
     <MESSAGE value="Add TSE plots theme and style bridge" />
     <MESSAGE value="Update .idea/workspace.xml and .scriber-core submodule reference" />
@@ -818,7 +840,8 @@
     <MESSAGE value="Add spectral drift metrics to coprime diagnostics&#10;&#10;Measure per-period spectral leakage, phase advance, and coherence; validate cycle counts and retain backward-compatible result aliases. Refresh uv.lock and update IDE workspace run configurations." />
     <MESSAGE value="Strengthen coprime diagnostic smoke tests&#10;&#10;Validate baseline and injected-fault flags, CRT residuals, and diagnostic metric bounds; refresh IDE workspace task and coverage metadata." />
     <MESSAGE value="Strengthen coprime diagnostics smoke checks&#10;&#10;Label baseline and injected diagnostics with verdicts; validate fault status, CRT residuals, and metric bounds. Refresh IDE workspace metadata." />
-    <option name="LAST_COMMIT_MESSAGE" value="Strengthen coprime diagnostics smoke checks&#10;&#10;Label baseline and injected diagnostics with verdicts; validate fault status, CRT residuals, and metric bounds. Refresh IDE workspace metadata." />
+    <MESSAGE value="  &#10;Resolve coprime drift injection through sampler stepper&#10;&#10;Use the wrapper’s method resolver for injected drift and test resolved steppers across integration methods. Add styled coprime smoke-test output and refresh IDE workspace metadata." />
+    <option name="LAST_COMMIT_MESSAGE" value="  &#10;Resolve coprime drift injection through sampler stepper&#10;&#10;Use the wrapper’s method resolver for injected drift and test resolved steppers across integration methods. Add styled coprime smoke-test output and refresh IDE workspace metadata." />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$rigorous_benchmarks.coverage" NAME="rigorous_benchmarks Coverage Results" MODIFIED="1795181436507" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/scripts" />
@@ -826,7 +849,7 @@
     <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$style.coverage" NAME="style Coverage Results" MODIFIED="1795192765915" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/kuramoto/cli" />
     <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$colors_table.coverage" NAME="colors_table Coverage Results" MODIFIED="1795163696431" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/../scriber-core/src/scriber_core/cli" />
     <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$export_to_dash.coverage" NAME="export_to_dash Coverage Results" MODIFIED="1795181430325" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/scripts" />
-    <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$coprime.coverage" NAME="coprime Coverage Results" MODIFIED="1796518113149" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/kuramoto/solvers" />
+    <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$coprime.coverage" NAME="coprime Coverage Results" MODIFIED="1796518463507" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/kuramoto/solvers" />
     <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$dragon_test.coverage" NAME="dragon_test Coverage Results" MODIFIED="1795572819356" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$APPLICATION_CONFIG_DIR$/scratches" />
     <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$benchmark_scaling.coverage" NAME="benchmark_scaling Coverage Results" MODIFIED="1795181401782" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/scripts" />
     <SUITE FILE_PATH="coverage/kuramoto_benchmark_suite$validate_ga_rotor_metrics.coverage" NAME="validate_ga_rotor_metrics Coverage Results" MODIFIED="1795181963574" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/scripts" />

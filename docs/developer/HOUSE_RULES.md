@@ -169,11 +169,11 @@ from typing import Final, Protocol, TypeAlias
 ---
 
 # 🏅 Gold Standard CSS Template
-Overall structure (with numbered emoji sections matching Scriber Core Design System)
+Overall structure (with numbered emoji sections matching the Eigenscribe Design System)
 ```css
 /*
 =============================================================================================================
-🏅 Gold Standard CSS Template - Scriber Core Design System
+🏅 Gold Standard CSS Template - Eigenscribe Design System
 Narrative Flow: "Tokens & Theme -> Resets & Base -> Public Components -> Overrides & Math -> Responsive"
 =============================================================================================================
 */

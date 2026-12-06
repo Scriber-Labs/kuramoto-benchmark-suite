@@ -4,14 +4,9 @@ This document provides technical guidelines, build/configuration instructions, t
 
 ---
 
-## 0. Agent Guideline Bridge (Scriber Core)
+## 0. Shared Eigenscribe Package
 
-Shared house rules and reusable code templates are maintained in the [`scriber-core`](https://github.com/The-Scriber-Experience/scriber-core) submodule, mounted at `.scriber-core/`. Treat the following as canonical references when generating, reviewing, or styling code:
-
-- **Python Rules**: `.scriber-core/house-rules/python-rules.md`
-- **CSS / UI System**: `.scriber-core/house-rules/css-rules.md`
-- **Python Numeric Template**: `.scriber-core/boilerplates/python/gold-standard-boilerplate.py`
-- **Visualization Bootstrap Template**: `.scriber-core/boilerplates/python/visualization_boilerplate.py`
+The shared Python package is distributed as `scriber-core` and imported as `eigenscribe`. Use its shared palette and CLI utilities where the project already integrates them; keep Kuramoto-specific simulation, solver, testing, and CLI requirements in this guide.
 
 ---
 
@@ -276,4 +271,4 @@ Modules follow the structural template defined in `docs/developer/HOUSE_RULES.md
 | **Dash App Telemetry Export** | `kuramoto.dash_export` | Enriched JSON telemetry pipeline computing mean field phase $\psi(t) = \operatorname{arg}(\frac{1}{N}\sum e^{i\theta_j})$ and sliding-window frequency locking fraction. |
 | **Spectral Analytics & Viz** | `kuramoto.analysis` | Spectral decomposition, Fourier amplitude convergence/variability, PSD variability, and publication-ready plotting (`viz.py`). |
 | **CLI Suite** | `kuramoto.cli` | Click CLI implementing commands: `generate`, `datasetforbeginners`, `time`, `network`, `distributions`, `fouriervariability`, `fourierconvergence`, `psdvariability`, `psdconvergence`, `quantum`, `qasm`, `benchmark`. |
-| **CLI Semantic Styling** | `kuramoto.cli.style` | Scriber Core 4-layer design token styling palette (`cli_info`, `cli_network`, `cli_quantum`, `cli_rotor`, `cli_success`, `cli_warning`, `cli_error`). |
+| **CLI Semantic Styling** | `kuramoto.cli.style` | Eigenscribe 4-layer design-token styling palette (`cli_info`, `cli_network`, `cli_quantum`, `cli_rotor`, `cli_success`, `cli_warning`, `cli_error`). |

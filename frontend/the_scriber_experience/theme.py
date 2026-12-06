@@ -697,7 +697,6 @@ def export_all_boilerplates(root_dir: str | Path | None = None) -> list[Path]:
 
     target_paths = [
         base / "boilerplates" / "mermaid" / "boilerplate_diagram.mmd",
-        base / ".scriber-core" / "boilerplates" / "mermaid" / "boilerplate_diagram.mmd",
         base
         / "frontend"
         / "the_scriber_experience"
@@ -748,7 +747,7 @@ def _run_smoke_test() -> None:
 
     # Export validation
     written = export_all_boilerplates()
-    assert len(written) == 3
+    assert len(written) == 2
     for p in written:
         assert p.exists()
 

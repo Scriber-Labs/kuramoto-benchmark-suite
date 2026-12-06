@@ -49,12 +49,6 @@ jobs:
         run: |
           uv sync --extra dev
 
-      - name: Install scriber-core submodule
-        run: |
-          if [ -d ".scriber-core" ] && [ -f ".scriber-core/pyproject.toml" ]; then
-            uv pip install -e .scriber-core
-          fi
-
       - name: Run Pytest test suite
         run: |
           uv run pytest

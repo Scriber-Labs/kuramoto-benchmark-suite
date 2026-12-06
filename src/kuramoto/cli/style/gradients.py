@@ -1,7 +1,7 @@
 """
 gradients.py
 
-Kuramoto-specific gradient presets extending scriber_core's gradient engine.
+Kuramoto-specific gradient presets extending Eigenscribe's gradient engine.
 
 Author: Eigenscribe
 Date: November 20, 2026
@@ -68,7 +68,7 @@ PRESETS: Final[dict[str, tuple[str, ...]]] = {
 
 
 # -----------------------------------------------------------------------------------------------------------
-# 1️⃣ Public API — delegates to scriber_core gradient engine
+# 1️⃣ Public API — delegates to Eigenscribe gradient engine
 # -----------------------------------------------------------------------------------------------------------
 
 
@@ -81,7 +81,7 @@ def multi_gradient(
     """
     Return text formatted with an ANSI TrueColor gradient across multiple color stops.
 
-    Delegates to scriber_core's gradient engine.
+    Delegates to Eigenscribe's gradient engine.
 
     Parameters
     ----------

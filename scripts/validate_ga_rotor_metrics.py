@@ -16,7 +16,7 @@ from typing import Any, Dict, Final
 
 import matplotlib.pyplot as plt
 import numpy as np
-from scriber_core.frontend.colors import COLOR_PALETTE
+from eigenscribe.frontend.colors import COLOR_PALETTE
 
 from kuramoto.metrics.analytics_engine import compute_comprehensive_diagnostics
 from kuramoto.order_parameter import compute_order_parameter

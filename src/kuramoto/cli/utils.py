@@ -4,7 +4,7 @@ utils.py
 
 Helper functions and formatting utilities for the Kuramoto CLI.
 Provides table formatting, directory management, and styled header output
-using the Eigenscribe 256-color palette from scriber_core.
+using the Eigenscribe 256-color palette.
 
 Author: Eigenscribe
 Date: May 2026

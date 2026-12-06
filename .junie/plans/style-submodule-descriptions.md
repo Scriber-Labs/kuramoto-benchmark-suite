@@ -58,8 +58,8 @@ Here's a description for each submodule, what it should contain, and where to fi
 **Dependencies:** `types.py` (for `RGB`, `Color`), `color_utils.py` (for `_normalize_color`), `palettes.py` (for `COLOR_PALETTE` in `PRESETS`).
 
 **Imports needed:**
-- `from scriber_core.frontend.colors import COLOR_PALETTE`
-- `from scriber_core.frontend.gradients import GRADIENT_PRESETS`
+- `from eigenscribe.frontend.colors import COLOR_PALETTE`
+- `from eigenscribe.frontend.gradients import GRADIENT_PRESETS`
 
 ---
 
