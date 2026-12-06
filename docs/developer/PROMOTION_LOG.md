@@ -1,0 +1,3 @@
+# Promotion Log
+
+- **2026-12-06 — Ugly 3 (observed 2026-12-05):** The two dim-3 predictor-corrector calls to `_compute_bivector_omega_3d` were corrected directly in the source before commit `8a2d631` (“Fix 3D rotor bivector evaluation,” 2026-12-06 03:59 UTC) repeated the fix; `887b7e2` already contained the correction, and 161 of `8a2d631`’s 163 changed lines were IDE noise. Git history is intentionally unchanged. **Regression test owed at the time:** `tests/test_ga_rotor_invariants.py::test_step_predictor_corrector_dim3_is_finite` is present and passing.

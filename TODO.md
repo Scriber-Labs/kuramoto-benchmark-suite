@@ -9,3 +9,4 @@
 - [ ] CLI Upgrades
   - [ ] Add CLI command(s) that generate a benchmark 'rundown'.
   - [ ] Add color to CLI messages.
+- [x] Add a dim-3 predictor-corrector regression test for bivector method-name drift (`tests/test_ga_rotor_invariants.py::test_step_predictor_corrector_dim3_is_finite`).
