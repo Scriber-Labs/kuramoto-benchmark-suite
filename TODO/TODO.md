@@ -57,8 +57,14 @@
         - [ ] Get a grip on visualizations functionality
         - [ ] Decide on color scheme(s) for plots/heatmaps (make sure you use provenance source(s) you create(d) for 
           anything with physical units!)
-    - [ ] 2️⃣ Type Dia-generated markdown notes on Impendence in `kuramoto-benchmark-suite`
-          [🤖☀️ Impedance in the Kuramoto Benchmark Suite](@TODO/AI_GENERATED/impendence.md)
+    - [ ] 2️⃣  [🤖☀️ Impedance in the Kuramoto Benchmark Suite](@TODO/docs/impendence.md) in Obsidian.
+        - [ ] Create a Renzo version note in Obsidian
+        - [ ] 🎗️Update Markdown Rundown
+        - [ ] Start writing Renzo version in Obsidian note
+        - [ ] Decide when to pause writing Renzo version
+        - [ ] 🎗️ Update Markdown Rundown
+        - [ ] Iterate on Renzo version (while taking breaks!) and make sure to update Markdown Rundown in the 
+          [source document](@TODO/docs/impendence.md) until goals/tasks are completed
     - [ ] 3️⃣ Impedance in the GA rotor solver
       - [ ] Represent impedance in the even subalgebra of Cl(2,0): `Z = R + e₁₂ X`
       - [ ] Add Sakaguchi phase lag to the rotor solver natively in GA

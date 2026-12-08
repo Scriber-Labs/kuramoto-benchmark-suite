@@ -8,9 +8,9 @@
 > > task that pertains to this document. 
 >
 > > #### 📜 "Provenance" Source Trail
-> > | 🤖 Source | 📆 Date created | 📆 Date last updated |
+> > | 🔱 Source | 📆 Date created | 📆 Date last updated |
 > > | :-------- | :-------------- | :------------------- |
-> > | ☀️ Dia | 🎄 12-08-2026 | 🎄 12-08-2026 |
+> > | 🤖☀️ Dia | 🎄 12-08-2026 | 🎄 12-08-2026 |
 
 ---
 

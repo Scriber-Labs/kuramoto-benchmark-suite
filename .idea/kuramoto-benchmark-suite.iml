@@ -11,4 +11,11 @@
   <component name="PyDocumentationSettings">
     <option name="format" value="NUMPY" />
   </component>
+  <component name="TemplatesService">
+    <option name="TEMPLATE_FOLDERS">
+      <list>
+        <option value="$MODULE_DIR$/TODO" />
+      </list>
+    </option>
+  </component>
 </module>
