@@ -32,7 +32,7 @@ def parse_simulation_config(json_str: str) -> dict[str, Any]:
         "topology": "ring",
         "timesteps": 1000,
         "dt": 0.05,
-        "seed": 42,
+        "seed": 27,
         "frequency_distribution": {
             "type": "normal",
             "mean": 0.0,
@@ -118,7 +118,7 @@ def _run_smoke_test() -> None:
             "coupling_strength": 1.5,
             "timesteps": 100,
             "dt": 0.02,
-            "seed": 42,
+            "seed": 27,
             "frequency_distribution": {"type": "normal", "mean": 1.0, "std": 0.5},
         }
     )
@@ -127,14 +127,14 @@ def _run_smoke_test() -> None:
     assert cfg["coupling"] == 1.5
     assert cfg["timesteps"] == 100
     assert cfg["dt"] == 0.02
-    assert cfg["seed"] == 42
+    assert cfg["seed"] == 27
     assert cfg["natural_frequencies"].shape == (5,)
 
     # Test with adjacency matrix
     config_str2 = json.dumps(
         {
             "adjacency_matrix": [[0, 1], [1, 0]],
-            "seed": 99,
+            "seed": 27,
         }
     )
     cfg2 = parse_simulation_config(config_str2)
