@@ -1,8 +1,12 @@
 # ✅ TODO.md
 
 - [x] Add a dim-3 predictor-corrector regression test for bivector method-name drift (`tests/test_ga_rotor_invariants.py::test_step_predictor_corrector_dim3_is_finite`).
+- [ ] 🪬 SANITY_CHECKS: 
+  - [ ] [`sanity_checks.md`](@TODO/docs/SANITY_CHECKS/sanity-checks.md)
+  - [ ] Create a working copy of a `readme-rewrite.md` rundown
+  - [ ] 
 - [ ] 🚨 START HERE
-  - [ ] Investigate the item(s)/deliverable(s) pertaining to the last task
+  - [ ] Update project ['README.md'](@README.md) after iterating the rundown until a suitable working copy is drafted
   - [ ] Impendence & Phasor Extensions
     - [ ] 0️⃣  Preliminaries
       - [ ] Check whether a phase-lag parameter already exists in `config.py` or `solvers/`
