@@ -1,43 +1,57 @@
 # 💫 Kuramoto Benchmark Rundown: Geometric Algebra, Lie-Group Integrators & Quantum Rotor vs. Adaptive RK45
 
-> ⚠️ **AI-GENERATED CONTENT NOTICE:** This benchmark rundown was generated with the assistance of an AI (Junie). The metrics and performance data reflect the actual output of the `kuramoto-benchmark-suite` validation engine, Lie-group geometric integrators, and quantum solver implementations and are intended for research verification.
+> ⚠️ **AI-GENERATED CONTENT NOTICE:** This document was generated with AI assistance and requires independent verification before its claims are used in research.
+>
+> **Benchmark status:** Records carrying `metadata.legacy_status` were generated with single-run, mismatched coupling implementations and no high-precision reference or per-oscillator phase metric; retain them for provenance, not as comparable results. The revised runner writes schema version 2 with matched coupling contexts, seeded inputs, DOP853 reference errors, timing repeats, and Git provenance. The table below is generated from the canonical `data/benchmark/rigorous_results.json`; check its schema version and Git metadata before citing, and rerun after changing the benchmark code or settings. `scripts/data/benchmark/rigorous_results.json` remains an older duplicate, not the canonical output.
 
 ## 🔰 Executive Summary
 
-This rundown presents a rigorous numerical, mathematical, and architectural benchmark comparison across the core Kuramoto integration paradigms supported by the suite:
-1. **Industry-Standard Adaptive RK45 (Scipy Runge-Kutta Fehlberg)**: Classical angle-space baseline with $\mathcal{O}(N^2)$ pairwise scaling and coordinate boundary tracking.
+This rundown describes selected numerical and architectural capabilities in the suite. Capability descriptions are not a substitute for reproducible benchmark evidence:
+1. **Adaptive RK45 (`scipy.integrate.solve_ivp`)**: Classical angle-space baseline; the benchmark uses SciPy's Dormand-Prince RK45 method with either an explicit pairwise or mean-field right-hand side.
 2. **High-Order Lie-Group Geometric Integrators (`kuramoto.solvers.rotor.RotorSolver`)**:
-   - **4th-Order Runge-Kutta Munthe-Kaas (RKMK4)**: Pure bivector Lie-algebra $\mathfrak{spin}(n)$ integration preserving the unit-norm $\operatorname{Spin}(n)$ manifold to machine precision ($\sim 10^{-16}$) with exact time-reversal reconstruction error ($8.81 \times 10^{-13}$).
-   - **5th-Order Dormand-Prince (DOPRI54)**: 7-stage embedded Lie-group integrator on the $\operatorname{Spin}(n)^N$ Cartesian product manifold featuring **First-Same-As-Last (FSAL)** velocity caching and sub-picosecond time-reversal fidelity ($5.29 \times 10^{-13}$).
-   - **Embedded Adaptive Rotor Schemes (Euler-Heun 2(1) & DOPRI54)**: Manifold-preserving adaptive step-size controllers ($\text{LTE} \le \text{tol}$) with dynamic scaling $\Delta t \propto \text{tol}^{1/p}$ and $>99.6\%$ acceptance ratios.
-   - **Vectorized Mean-Field GA Solver**: Clifford $\operatorname{Cl}_{2,0}(\mathbb{R})$ rotor integrator with Self-Consistent Field (SCF) bivector torque enabling linear $\mathcal{O}(N)$ scaling ($>4000\times$ speedup over RK45).
-3. **Quantum Rotor Solver & Qiskit Pipeline (`kuramoto.solvers.quantum_rotor.QuantumRotorSolver` & `kuramoto.quantum.circuit_gen`)**: Hybrid quantum-classical SCF integrator executing time evolution via parallel single-qubit $R_Z(\phi_j)$ phase rotation gates with constant $\mathcal{O}(1)$ circuit depth.
+   - **4th-Order Runge-Kutta Munthe-Kaas (RKMK4)** and **5th-Order Dormand-Prince (DOPRI54)** are implemented as geometric rotor integration methods. Previously reported norm and time-reversal errors are not backed by a committed, reproducible benchmark artifact.
+   - **Adaptive Rotor Schemes** include embedded error estimates and adaptive step-size control; reported acceptance ratios have not been independently reproduced here.
+   - **Vectorized Mean-Field GA Solver** uses an $\mathcal{O}(N)$ mean-field calculation on a complete graph. The old $>4000\times$ speedup claim is withdrawn because its baseline used a different coupling algorithm.
+3. **Quantum Rotor Solver & Qiskit Pipeline (`kuramoto.solvers.quantum_rotor.QuantumRotorSolver` & `kuramoto.quantum.circuit_gen`)**: The code generates parallel single-qubit phase rotations for its classical mean-field updates. The mean field is computed classically, no entangling gates are used for that update, and no quantum-hardware execution or end-to-end NISQ performance is established by this document.
 
 ---
 
 ## 1️⃣ Performance & Complexity Scaling
 
-Here, we evaluated computational complexity and wall-clock scaling across system sizes $N \in [50, 100, 200, 500, 1000]$ and integration time steps $\Delta t \in [0.05, 0.01]$.
+The configured sweep uses system sizes $N \in [50, 100, 200, 500]$, a final time of $T=2\,\mathrm{s}$, and time steps $\Delta t \in [0.05, 0.01]$. Pairwise runs are capped at $N=200$ to bound the cost; mean-field runs cover all configured sizes.
 
-| Solver Architecture | Order / Stages | Interaction Complexity | Time Step Scaling | Manifold Preservation ($\|R\tilde{R}-1\|$) | Circuit Depth |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Adaptive RK45 (Classical)** | 5(4) / 6 stages | $\mathcal{O}(N^2)$ pairwise | Adaptive ($\mathrm{LTE} \le \text{tol}$) | N/A (coordinate drift) | N/A |
-| **Vectorized GA Rotor (SCF)** | 1(1) / 1 stage | **$\mathcal{O}(N)$ linear** | Fixed $\Delta t$ | **Exact ($< 10^{-15}$)** | N/A |
-| **Geometric RKMK4** | 4th / 4 stages | $\mathcal{O}(N^2)$ / $\mathcal{O}(N)$ | Fixed $\Delta t$ / Reversible | **Exact ($< 10^{-15}$)** | N/A |
-| **Geometric DOPRI54** | 5(4) / 7 (6 FSAL) | $\mathcal{O}(N^2)$ / $\mathcal{O}(N)$ | Fixed / Adaptive FSAL | **Exact ($< 10^{-15}$)** | N/A |
-| **Adaptive Rotor (Euler-Heun)** | 2(1) / 2 stages | $\mathcal{O}(N^2)$ / $\mathcal{O}(N)$ | Adaptive ($\propto \text{tol}^{1/2}$) | **Exact ($< 10^{-14}$)** | N/A |
-| **Quantum Rotor (Qiskit / SCF)** | Unitary / 1 layer | $\mathcal{O}(N)$ classical SCF | Fixed $\Delta t$ | Exact Unitary | **$\mathcal{O}(1)$ constant** |
+| Solver Architecture | Implemented update | Coupling path | Evidence status |
+| :--- | :--- | :--- | :--- |
+| **Adaptive RK45 (Classical)** | SciPy adaptive ODE integration | Pairwise or mean-field RHS in this benchmark | Timing and error are recorded in the matched sweep below |
+| **Vectorized GA Rotor** | Fixed-step Euler rotor update | $\mathcal{O}(N)$ for complete-graph mean field | GA Euler is slower than RK45 for the tested settings; see matched-context results below |
+| **Geometric RKMK4 / DOPRI54** | Lie-group rotor integration | Pairwise or optimized coupling path | No norm/time-reversal values asserted here |
+| **Adaptive Rotor** | Embedded step-size control | Pairwise or optimized coupling path | No acceptance-ratio or error claim asserted here |
+| **Quantum Rotor** | Single-qubit phase rotations with classical SCF | $\mathcal{O}(N)$ classical mean field | Circuit generation only; no hardware result asserted here |
 
-### Classical Scaling Sweep ($t \in [0, 10]\,\mathrm{s}$)
+### Matched-Method Benchmark Results
 
-| System Size ($N$) | Timestep ($\Delta t$) | RK45 Time ($\mathrm{s}$) | GA Rotor Time ($\mathrm{s}$) | **GA Speedup** |
-| :----------------- | :--------------------- | :------------------------ | :-------------------------- | :-------------- |
-| 50                | 0.05                  | 0.116                    | 1.649*                     | 0.07x           |
-| 100               | 0.05                  | 0.691                    | 0.011                      | **62.4x**       |
-| 200               | 0.05                  | 8.334                    | 0.017                      | **478.7x**      |
-| 500               | 0.05                  | 169.246                  | 0.040                      | **4186.4x**     |
+Run `uv run python scripts/rigorous_benchmarks.py` to generate the full sweep. The runner uses common seeded inputs, compares RK45 and GA Euler within pairwise and mean-field contexts, warms up before timing, records median `perf_counter` durations, and measures error against DOP853. Pairwise rows are limited to $N\leq 200$; compare speed and accuracy within a coupling context.
 
-*\*Note: The first run includes one-time Clifford layout initialization overhead.*
+<!-- BEGIN GENERATED BENCHMARK RESULTS -->
+
+| N | dt | Coupling path | RK45 median (s) | GA median (s) | RK45 / GA | RK45 max chordal | GA max chordal |
+| ---: | ---: | :--- | ---: | ---: | ---: | ---: | ---: |
+| 50 | 0.05 | pairwise | 0.0021856 | 0.0844677 | 0.0259x | 2.612e-05 | 2.707e-02 |
+| 50 | 0.05 | mean_field | 0.0012526 | 0.0088235 | 0.142x | 2.612e-05 | 2.707e-02 |
+| 50 | 0.01 | pairwise | 0.0021472 | 0.410383 | 0.00523x | 2.652e-05 | 5.560e-03 |
+| 50 | 0.01 | mean_field | 0.0012892 | 0.0347675 | 0.0371x | 2.652e-05 | 5.560e-03 |
+| 100 | 0.05 | pairwise | 0.0050991 | 0.1781 | 0.0286x | 1.763e-05 | 2.539e-02 |
+| 100 | 0.05 | mean_field | 0.0013633 | 0.0153075 | 0.0891x | 1.763e-05 | 2.539e-02 |
+| 100 | 0.01 | pairwise | 0.0056554 | 0.856743 | 0.0066x | 1.836e-05 | 5.220e-03 |
+| 100 | 0.01 | mean_field | 0.0014171 | 0.0592291 | 0.0239x | 1.836e-05 | 5.220e-03 |
+| 200 | 0.05 | pairwise | 0.0171189 | 0.35922 | 0.0477x | 2.354e-05 | 1.839e-02 |
+| 200 | 0.05 | mean_field | 0.0015769 | 0.0315522 | 0.05x | 2.354e-05 | 1.839e-02 |
+| 200 | 0.01 | pairwise | 0.0169596 | 1.7165 | 0.00988x | 2.500e-05 | 3.783e-03 |
+| 200 | 0.01 | mean_field | 0.0016227 | 0.116864 | 0.0139x | 2.500e-05 | 3.783e-03 |
+| 500 | 0.05 | mean_field | 0.0021143 | 0.11535 | 0.0183x | 1.218e-05 | 7.928e-03 |
+| 500 | 0.01 | mean_field | 0.0022751 | 0.423324 | 0.00537x | 1.225e-05 | 1.625e-03 |
+
+<!-- END GENERATED BENCHMARK RESULTS -->
 
 ---
 
@@ -69,38 +83,24 @@ The 5th-order embedded pair provides local extrapolation on $\operatorname{Spin}
 
 ## 3️⃣ Time-Reversibility & Sanity Check Diagnostics
 
-Sanity checks across long-time integration ($T = 50\,\mathrm{s}$, $N = 20$ oscillators, coupling $K = 0.6$) evaluate structural invariants, roundtrip reconstruction error, and gauge symmetry:
+The verification notebook describes intended long-time checks ($T = 50\,\mathrm{s}$, $N = 20$, $K = 0.6$) for structural invariants, roundtrip reconstruction error, and gauge symmetry. These settings and checks are illustrative only until the notebook outputs are exported and reproducible:
 
-| Diagnostic / Sanity Check | Target Requirement | Measured Value | Solver Evaluation | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **$K=0$ Hamiltonian Energy Drift ($H(t)$)** | $\Delta H < 10^{-10}$ | **$1.233 \times 10^{-13}$** | Geometric RKMK4 | **PASS** |
-| **$K=0$ Contraction Rate ($\Lambda(t)$)** | $\Lambda < 10^{-10}$| **$4.052 \times 10^{-13}$**| Geometric RKMK3| **PASS**|
-| **$K=0$ Energy Drift (Adaptive)** | $\Delta H < 10^{-10}$ | **$1.255 \times 10^{-13}$** | Adaptive RotorScheme | **PASS** |
-| **$K=0$ Contraction Rate (Adaptive)** | $\Lambda < 10^{-10}$| **$2.072 \times 10^{-13}$**| Adaptive RotorScheme| **PASS**  |
-| **$\operatorname{SO}(2)$ Gauge Invariance (RKMK4)** | $\Delta V < 10^{-10}$ | **$7.090 \times 10^{-13}$** | Geometric RKMK4 | **PASS** |
-| **$\operatorname{SO}(2)$ Gauge Invariance (Adaptive)** | $\Delta V < 10^{-10}$ | **$2.645 \times 10^{-13}$** | Adaptive RotorScheme | **PASS** |
-| **50s Time-Reversal Error (DOPRI54)** | $\text{Err} < 10^{-10}$ | **$5.289 \times 10^{-13}$** | Fixed-Step DOPRI54 | **PASS** |
-| **50s Time-Reversal Error (RKMK4)** | $\text{Err} < 10^{-10}$ | **$8.811 \times 10^{-13}$** | Geometric RKMK4 | **PASS** |
-| **50s Time-Reversal Error (Adaptive)** | $\text{Err} < 10^{-6}$ | **$2.003 \times 10^{-9}$** | Adaptive Euler-Heun | **PASS** |
-| **50s Time-Reversal Error (SciPy RK45)** | Baseline Ref | **$7.966 \times 10^{-9}$** | Standard RK45 | **PASS** |
-| **Adaptive Rotor Norm Drift** | Drift $< 10^{-10}$ | **$9.857 \times 10^{-13}$** | Adaptive RotorScheme | **PASS** |
-| **Adaptive Step Acceptance Ratio** | Ratio $> 90\%$ | **$99.67\%$** | Adaptive RotorScheme | **PASS** |
-| **Adaptive vs RK45 Trajectory Parity** | Chordal Err $< 10^{-3}$| **$1.027 \times 10^{-5}$** | Full Trajectory | **PASS** |
+The previously listed 13-row diagnostic table and “12/12” result are not retained as verified results: the notebook's saved outputs were not exported to a reproducible data artifact. Re-run and export each diagnostic before publishing measured values or PASS statuses. The historical time-reversal figures, when reproduced, should be described as dimensionless phase errors (not time units).
 
 ---
 
 ## 4️⃣ Quantum Rotor Solver & Qiskit Implementations
 
-The suite implements the **Quantum Rotor Solver** (`src/kuramoto/solvers/quantum_rotor.py`) and circuit generator (`src/kuramoto/quantum/circuit_gen.py`), bridging classical synchronization dynamics to quantum gate executions.
+The suite implements the **Quantum Rotor Solver** (`src/kuramoto/solvers/quantum_rotor.py`) and circuit generator (`src/kuramoto/quantum/circuit_gen.py`). The solver's mean-field is a classical calculation; circuit generation is not evidence of hardware execution or quantum speedup.
 
 ### A. The $\mathcal{O}(1)$ Circuit Depth Mechanism
 For all-to-all coupled or mean-field systems, the instantaneous effective torque on oscillator $j$ is:
 $$\dot{\theta}_j(t) = \omega_j + K R(t) \sin(\psi(t) - \theta_j(t))$$
 Where $R(t)e^{i\psi(t)} = \frac{1}{N}\sum_k e^{i\theta_k(t)}$ is the classical mean field (computed in $\mathcal{O}(N)$ time). 
 
-By compiling the forward time evolution of step $\Delta t$ into simultaneous single-qubit rotations:
+The generated circuit represents a step with simultaneous single-qubit rotations:
 $$U_j(\Delta t) = R_Z\left(\dot{\theta}_j \Delta t\right) = \exp\left(-i \frac{\dot{\theta}_j \Delta t}{2} \sigma_z\right)$$
-All $N$ oscillators advance in parallel in a single quantum gate layer:
+These gates can be represented as one single-qubit layer in an idealized circuit-depth count:
 $$\text{Circuit Depth} = 1 = \mathcal{O}(1), \quad \text{Circuit Width} = N = \mathcal{O}(N)$$
 
 ### B. Supported Numerical Schemes
@@ -135,26 +135,16 @@ rz(0.061099) q[3];
 
 ## 5️⃣ Numerical Accuracy & Precision Benchmarks
 
-Accuracy was validated using the Root Mean Square Error (RMSE) of the macroscopic order parameter $r(t) = |\frac{1}{N}\sum_j e^{i\theta_j}|$ relative to high-tolerance adaptive RK45 ground truth (`atol=1e-9, rtol=1e-6`).
-
-| Solver / Scheme | System Size ($N$) | Step ($\Delta t$) | Order Parameter RMSE | Trajectory Fidelity |
-| :--- | :--- | :--- | :--- | :--- |
-| **GA Rotor (`geometric` / `rkmk4`)** | 50 | 0.01 | $1.79 \times 10^{-4}$ | Manifold preserved ($\|RR^\dagger - 1\|_\infty \approx 10^{-15}$) |
-| **GA Rotor (`dopri54`)** | 50 | 0.01 | **$2.11 \times 10^{-6}$** | Exact 5th-order Lie algebra convergence |
-| **GA Rotor (`vectorized_geometric`)**| 500 | 0.01 | **$4.55 \times 10^{-6}$** | Structure preserving, linear $\mathcal{O}(N)$ |
-| **Quantum (`statevector`)** | 50 | 0.01 | $1.82 \times 10^{-4}$ | Exact unitary equivalence |
-| **Quantum (`shot_sampling`, $M=512$)** | 50 | 0.01 | $2.41 \times 10^{-2}$ | Stochastic noise bounded $\mathcal{O}(1/\sqrt{M})$ |
-| **Quantum (`shot_sampling`, $M=8192$)** | 50 | 0.01 | $5.98 \times 10^{-3}$ | Statistical convergence confirmed |
+The old accuracy rows are withdrawn: their reference was not sufficiently tighter than the methods under test, and several rows have no committed supporting data. The regenerated sweep records order-parameter RMSE and maximum chordal phase error against a DOP853 reference (`rtol=1e-11`, `atol=1e-12`) in `data/benchmark/rigorous_results.json`; it does not benchmark quantum shot sampling. The table above summarizes median timings and maximum chordal error from that JSON.
 
 ---
 
 ## 6️⃣ Key Architectural Takeaways
 
-1. **Sub-Picosecond Time-Reversal Fidelity:** High-order geometric integrators (DOPRI54 at $5.29 \times 10^{-13}$ and RKMK4 at $8.81 \times 10^{-13}$) achieve exact machine-precision reconstruction over 50-second roundtrip trajectories, overcoming the $O(\Delta t^2)$ accumulation bottleneck of 2nd-order adaptive schemes.
-2. **FSAL Stage Caching on Lie Algebras:** Implementing Dormand-Prince 5(4) with First-Same-As-Last velocity caching eliminates redundant $O(N^2)$ all-to-all bivector evaluations across accepted adaptive steps.
-3. **Cartesian Product Manifold Formulation:** Integrating over $\operatorname{Spin}(n)^N$ decoupling into single-rotor Euler-Rodrigues updates guarantees exact unit-norm invariant preservation ($\sum R_k^2 = 1$) without numerical projection steps.
-4. **Massive Classical Scaling:** Clifford GA Rotors eliminate the $\mathcal{O}(N^2)$ bottleneck, providing $>4000\times$ speedups over standard RK45 at $N=500$ while preserving the $S^1$ manifold against coordinate drift.
-5. **Constant Quantum Circuit Depth:** Time evolution under the Self-Consistent Field (SCF) maps cleanly to parallel single-qubit rotations, enabling simulation of coupled non-linear oscillator networks on NISQ hardware with **constant $\mathcal{O}(1)$ depth**.
+1. **Geometric integration:** Rotor methods encode rotations on a unit-norm manifold; numerical preservation and convergence should be supported by targeted tests and exported diagnostics.
+2. **Adaptive methods:** The implementation includes embedded error estimation and step-size control; performance and acceptance statistics are not claimed here.
+3. **Mean-field scaling:** The complete-graph fast path computes the coupling in $\mathcal{O}(N)$ work, but the measured GA Euler implementation was slower than RK45 for the tested settings; see the matched-method results above.
+4. **Quantum circuit generation:** Parallel single-qubit rotations give a shallow gate layer in the generated representation, while the mean-field calculation remains classical; no hardware performance is claimed.
 
 ---
 
@@ -165,7 +155,7 @@ Accuracy was validated using the Root Mean Square Error (RMSE) of the macroscopi
 - **Circuit Synthesis**: `src/kuramoto/quantum/circuit_gen.py`
 - **Unit & Invariant Tests**: `tests/test_ga_rotor_invariants.py`, `tests/test_quantum_rotor_solver.py`
 - **Interactive Demonstrations & Sanity Checks**:
-  - `../../notebooks/verification-infrastructure/sanity_checks.ipynb`: 12/12 automated sanity checks testing Hamiltonian conservation, $\operatorname{SO} (2)$ gauge invariance, 50s time-reversal, and adaptive error scaling.
+  - `../../notebooks/verification-infrastructure/sanity_checks.ipynb`: diagnostic notebook; its historical checks are not counted as verified benchmark results until outputs are exported and reproducible.
   - `notebooks/ai_generated/qiskit_hybrid_kuramoto_pipeline.ipynb`: Qiskit circuit construction, scheme comparison, and shot noise tomography.
   - `../../notebooks/verification-infrastructure/failure_modes.ipynb`: Failure mode diagnostics, stability boundaries, and rotor under-resolution tests.
 
@@ -174,4 +164,4 @@ Accuracy was validated using the Root Mean Square Error (RMSE) of the macroscopi
 *Generated by the Kuramoto Benchmark Suite Validation Engine* (Junie & Eigenscribe)
 
 *Date Created: 2026-10-10*  
-*Last Updated: 2026-10-27*
+*Last Updated: 2026-12-12*

@@ -12,8 +12,8 @@
 > > - [ ] Read [`kuramoto-benchmark-status-readout-1.md`](@TODO/docs/SANITY_CHECKS/DIA/STATUS_READOUTS/kuramoto-benchmark-status-readout-1.pdf) 
 > > - [ ] Junie prompt: 
 > >     ```md
-> >     **Task:** Help me manually identify and/or document and/or update the current repository so that it implements 
-> >     the suggested fixes mentioned in @../ and additions 
+> >     **Task:** Help me identify and/or manually document and/or manually update `kuramoto-benchmark-suite` so that it 
+> >     implements the suggested fixes/best-practice feedback discussed in @RESPONSES/first-response-2.md.
 > >     ```
 > > - [ ] Dia prompt 4
 > > - [ ] Create a working copies of "bridge lists" for "main questlines"
