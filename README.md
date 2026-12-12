@@ -9,9 +9,9 @@ We specialize in **ZBW (Zitterbewegung) Ensembles**—mesoscopic systems driven 
 ## 🌟 Key Features & Core Methodology
 
 - **Coordinate-Free Geometric Algebra ($\operatorname{Cl}_{2,0}(\mathbb{R}) / \operatorname{Cl}_{3,0}(\mathbb{R})$):** Multivector rotor evolution on circles $S^1$ and spheres $S^2$, vectorized bivector torques, midpoint, embedded predictor-corrector, Lie-group RKMK4, and adaptive DOPRI 5(4) solvers with exact $U(1)$ phase shift invariance and Hamiltonian energy drift tracking.
-- **Classical Adaptive ODE Solvers:** High-precision Scipy Dormand-Prince (RK45) adaptive integrators for reference ground-truth simulation.
-- **Quantum SCF Bridge:** Self-Consistent Field mapping of Kuramoto dynamics onto quantum statevectors, expectation values, and shot sampling with $\mathcal{O}(1)$ circuit depth and automated OpenQASM 2.0/3.0 circuit generation.
-- **The $\phi$-Shield & ZBW Mesoscale Ensembles:** Leveraging the Golden Ratio $\phi$ for irrational frequency grids and sparse coprime adjacency coupling to eliminate spurious phase-locking.
+- **Classical Adaptive ODE Solvers:** SciPy RK45 integration, with DOP853 used as a high-accuracy numerical reference in the benchmark sweep; neither is an exact physical ground truth.
+- **Quantum SCF Bridge:** Self-Consistent Field mapping of Kuramoto dynamics onto quantum statevectors, expectation values, and shot sampling, with OpenQASM 2.0 circuit generation. A generated update can be represented as parallel single-qubit rotations after a classical mean-field calculation; this is not evidence of constant-depth end-to-end simulation or hardware execution.
+- **The $\phi$-Shield & ZBW Mesoscale Ensembles:** Golden-ratio frequency grids and sparse coprime adjacency are intended to mitigate spurious phase-locking; that effect has not yet been validated.
 - **Sub-Nyquist Coprime Time-Domain Sampling:** Dual-rate decimation ($M, N$ strides, $\gcd(M,N)=1$), Extended Euclidean Bézout identity resolution, and Chinese Remainder Theorem (CRT) frequency reconstruction.
 - **Complex Topologies:** Unified network generator supporting Ring, Small-World (Watts-Strogatz), Tree of Life, Bipartite, Erdős–Rényi, and Complete graphs.
 - **Spectral Analytics & Diagnostics:** Fast Fourier Transform (FFT) amplitude convergence/variability, Power Spectral Density (PSD) diagnostics, and macroscopic order parameter computation $r(t) = \lvert\frac{1}{N}\sum_j e^{i\theta_j}\rvert$.
@@ -172,9 +172,9 @@ The `scripts/` directory contains standalone verification, benchmarking, and exp
 
 | Script | Command | Description |
 | :--- | :--- | :--- |
-| **Scaling Benchmark** | `python scripts/benchmark_scaling.py` | Compares pairwise Standard $\mathcal{O}(N^2)$ vs Vectorized Geometric Algebra $\mathcal{O}(N)$ scaling across $N \in [50, 500]$. |
+| **Scaling Benchmark** | `python scripts/benchmark_scaling.py` | Times the pairwise and complete-graph mean-field coupling paths of the same seeded `RotorSolver`, with one warm-up and the median of three repeats. The ratio is a coupling-path timing comparison, not a GA-versus-RK45 or end-to-end solver speedup. |
 | **Dash App Data Export** | `python scripts/export_to_dash.py -i data/rotor.npz -o data/dash.json -f json` | Converts `.npz` simulation datasets to structured JSON or CSV with precomputed macroscopic order parameters. |
-| **Rigorous Benchmarks Sweep** | `python scripts/rigorous_benchmarks.py` | Performs full parameter sweeps comparing Vectorized GA vs RK45 ground truth, saving metrics to `data/benchmark/rigorous_results.json` and figures to `plots/benchmarks/`. |
+| **Rigorous Benchmarks Sweep** | `python scripts/rigorous_benchmarks.py` | Compares GA Euler and SciPy RK45 within matched pairwise and mean-field contexts against a DOP853 numerical reference; saves metrics to `data/benchmark/rigorous_results.json` and figures to `plots/benchmarks/`. |
 | **GA Rotor Metrics Validation** | `python scripts/validate_ga_rotor_metrics.py` | Validates Hamiltonian energy conservation, phase-space volume contraction $\lambda(t)$, $U(1)$ gauge invariance, and spectral PSD. |
 | **3D Spherical Sync Demo** | `python scripts/viz_3d_sync.py` | Simulates multivector rotor dynamics on the 2-sphere $S^2$ and renders initial vs synchronized states to `plots/3d_sync_demo.png`. |
 
@@ -202,7 +202,7 @@ A living laboratory of interactive research notebooks, verification suites, and 
 - [`zbw_mesoscale_ensemble.ipynb`](notebooks/ai_generated/zbw_mesoscale_ensemble.ipynb): Golden-ratio frequency grids, coprime adjacency lattices, and Critical Flicker Fusion (CFF) macroscopic driving.
 - [`sanity_checks.ipynb`](notebooks/verification-infrastructure/sanity_checks.ipynb): Automated checks validating $\operatorname{Cl}_{2,0}(\mathbb{R})$ rotor invariants, energy conservation, and time-reversibility.
 - [`failure_modes.ipynb`](notebooks/verification-infrastructure/failure_modes.ipynb): Stability boundaries, Nyquist under-resolution, and step-size controller limits.
-- [`qiskit_hybrid_kuramoto_pipeline.ipynb`](notebooks/ai_generated/qiskit_hybrid_kuramoto_pipeline.ipynb): Mapping oscillator phases to Bloch sphere rotations with $\mathcal{O}(1)$ circuit depth.
+- [`qiskit_hybrid_kuramoto_pipeline.ipynb`](notebooks/ai_generated/qiskit_hybrid_kuramoto_pipeline.ipynb): Mapping oscillator phases to Bloch-sphere rotations; generated gate layers assume the mean field is computed classically and do not demonstrate end-to-end hardware performance.
 - [`styling_and_visuals_demo.ipynb`](notebooks/ai_generated/styling_and_visuals_demo.ipynb): Eigenscribe 4-layer design-token visualization showcase.
 
 ---
@@ -284,11 +284,12 @@ kuramoto-benchmark-suite/
 │       ├── cli/                          # Click CLI commands, banners & styling palette
 │       ├── metrics/                      # Analytical engine & diagnostic metrics
 │       ├── models/                       # Specialized model generators (e.g. ZBW generator)
-│       ├── quantum/                      # OpenQASM circuit generation engine
+│       ├── quantum/                      # OpenQASM 2.0 circuit generation engine
 │       ├── solvers/                      # Classical (RK45), GA Rotor & Quantum SCF solvers
 │       └── utils/                        # Phase unwrapping and reproducible RNG utilities
-└── tests/                                # Test suite (88 test cases)
+└── tests/                                # Test suite (12 modules; test-case count not maintained here)
     ├── test_analytics_engine.py
+    ├── test_cli_smoke.py
     ├── test_cli_style.py
     ├── test_coprime_sampler.py
     ├── test_dash_export.py
@@ -296,6 +297,8 @@ kuramoto-benchmark-suite/
     ├── test_generate_kuramoto_dataset.py
     ├── test_quantum_rotor_solver.py
     ├── test_quasi_periodic_fibonacci.py
+    ├── test_rigorous_benchmarks.py
+    ├── test_the_scriber_experience.py
     └── test_zbw_generator.py
 ```
 
@@ -304,7 +307,7 @@ kuramoto-benchmark-suite/
 ## 🗺️ Roadmap & Planned Work
 
 - [x] Vectorized $\operatorname{Cl}_{2,0}(\mathbb{R})$ & $\operatorname{Cl}_{3,0}(\mathbb{R})$ multivector rotor engines with midpoint and Lie-group RKMK4.
-- [x] Quantum Self-Consistent Field (SCF) simulation with OpenQASM 2.0/3.0 export.
+- [x] Quantum Self-Consistent Field (SCF) simulation with OpenQASM 2.0 circuit export; generated circuits do not establish hardware execution or end-to-end complexity.
 - [x] Sub-Nyquist dual-rate coprime time-domain sampling and CRT reconstruction.
 - [x] ZBW golden-ratio irrational frequency grid generator with external macroscopic LED drive.
 - [ ] **TODO:** Real-device hardware integration pipeline with Qiskit Runtime for quantum expectation sampling.

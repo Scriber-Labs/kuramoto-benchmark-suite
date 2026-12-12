@@ -372,7 +372,7 @@ def quantum(
     qasm_out: str | None,
     track_symmetries: bool,
 ) -> None:
-    """Run an O(1) circuit depth Quantum Self-Consistent Field (SCF) Kuramoto simulation."""
+    """Run the quantum-inspired SCF Kuramoto simulation with a classical mean field."""
     cli_quantum(
         f"Simulating Quantum Rotor system with {oscillators} qubits (scheme={scheme})..."
     )
@@ -429,7 +429,10 @@ def quantum(
             "Parameter / Metric": "Shots",
             "Value": shots if scheme == "shot_sampling" else "N/A (Exact)",
         },
-        {"Parameter / Metric": "Circuit Depth", "Value": "O(1) (Parallel R_Z layer)"},
+        {
+            "Parameter / Metric": "Generated Gate Layer",
+            "Value": "Parallel single-qubit Rz update (mean field computed classically)",
+        },
         {"Parameter / Metric": "Mean Order Parameter <|r|>", "Value": f"{mean_r:.4f}"},
         {
             "Parameter / Metric": "Final Order Parameter |r(T)|",

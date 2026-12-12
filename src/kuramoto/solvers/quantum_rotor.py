@@ -2,13 +2,15 @@
 """
 Quantum Rotor Solver for Kuramoto synchronization systems.
 
-Implements hybrid quantum-classical Self-Consistent Field (SCF) time integration
-using parallel single-qubit R_Z(phi) rotations with O(1) circuit depth.
+Implements a classically simulated Self-Consistent Field (SCF) phase update that
+can be represented with parallel single-qubit R_Z(phi) rotations. The mean field
+and measurement schemes are computed or sampled in Python; a generated gate layer
+does not establish end-to-end hardware complexity or performance.
 
 Supported numerical schemes:
-1. "statevector": Exact analytic unitary evolution of equatorial qubit states |+> under R_Z(phi).
-2. "expectation": Exact Pauli expectation values <X> = cos(theta), <Y> = sin(theta).
-3. "shot_sampling": Finite-shot projective measurement tomography with statistical sampling noise.
+1. "statevector": Deterministic phase update for an assumed classical SCF field.
+2. "expectation": Analytical Pauli expectation values computed from the updated phases.
+3. "shot_sampling": Synthetic finite-shot measurement counts with simulated noise.
 
 Author: Eigenscribe
 Review status: Reviewed and maintained by Eigenscribe.
@@ -140,10 +142,11 @@ def step_quantum_scf(
 
 class QuantumRotorSolver:
     """
-    Hybrid Quantum-Classical Kuramoto solver using parallel R_Z gates.
+    Quantum-inspired Kuramoto solver using the Self-Consistent Field (SCF) update.
 
-    Simulates N oscillators mapped to N quantum qubits with constant circuit depth O(1)
-    per step using the Self-Consistent Field (SCF) geometric torque mapping.
+    The phase dynamics and measurement schemes are simulated on the classical host.
+    Optional circuit output describes a parallel single-qubit update after field
+    computation; it is not an end-to-end hardware simulation or complexity result.
 
     Attributes
     ----------

@@ -6,7 +6,7 @@
   - [ ] Create a working copy of a `readme-rewrite.md` rundown
   - [ ] 
 - [ ] 🚨 START HERE
-  - [ ] Update project ['README.md'](@README.md) after iterating the rundown until a suitable working copy is drafted
+  - [x] Update project ['README.md'](@README.md) with the verified benchmark, quantum-circuit, φ-Shield, and test-suite caveats
   - [ ] Impendence & Phasor Extensions
     - [ ] 0️⃣  Preliminaries
       - [ ] Check whether a phase-lag parameter already exists in `config.py` or `solvers/`
@@ -49,8 +49,9 @@
       - [ ] Unit tests: complete graph and ring have known closed-form `R_eff`
         - [ ] Figure out what network topology conditions govern whether a closed form `R_eff` exists
         - [ ] Results rundown
-      - [ ] Benchmark predicted lock vs. measured lock for each topology in benchmark suite (from `r(t)` steady state 
-        of valid networks - i.e., parameters give result in synchronized states over long horizon)
+      - [ ] Benchmark predicted lock vs. measured lock for each topology in benchmark suite (from `r(t)` steady state
+        of valid networks - i.e., parameters give result in synchronized states over long horizon); use RK45 or DOP853
+        reference trajectories for phase-sensitive classification rather than coarse GA Euler output
         - [ ] Print hypothesis-based rundown of results: 1 outcome 'grid' per topology (provenance source is the 
           research methods in neuroscience textbook with the truth table-like 'figure/image' that identifies type 1 and 2 
           errors outcomes) per topolgy
@@ -73,19 +74,19 @@
       - [ ] Represent impedance in the even subalgebra of Cl(2,0): `Z = R + e₁₂ X`
       - [ ] Add Sakaguchi phase lag to the rotor solver natively in GA
       - [ ] Audit half-angle convention: rotors use `exp(−e₁₂ θ / 2)`
-        - [ ] Regression test against RK45 reference to catch factor-of-2 errors
+        - [x] Regression test against DOP853 reference to catch factor-of-2 errors (`tests/test_rigorous_benchmarks.py::test_rotor_half_angle_matches_dop853_for_uncoupled_oscillators`)
     - [ ] 4️⃣ Kuramoto-Sakaguchi phase lag for impendence
       - [ ] Add `alpha` (see first task under 0️⃣ Preliminaries) to the config dataclass (scalar or per-edge matrix)
       - [ ] Optional: derive `K_ij` and `alpha_ij` from per-edge `R, L, C` (or `G, B`)
         - [ ] `K_ij ∝ |V_i||V_j||Y_ij|`, `alpha_ij = arctan(G_ij / B_ij)`
-      - [ ] Update RK45 reference solver for `sin(θ_j − θ_i − α_ij)`
+      - [ ] Update `KuramotoModel._rhs` (passed to the generic RK45 wrapper) and both benchmark helpers (`rhs_pairwise` / `rhs_mean_field`) for `sin(θ_j − θ_i − α_ij)`, or centralize the shared right-hand side to avoid drift
       - [ ] Update symmetry tracking:
         - [ ] Confirm global U(1) invariance still holds for uniform `alpha`
         - [ ] Disable / flag energy-drift check when `alpha ≠ 0` (no gradient structure)
       - [ ] Test: `alpha = 0` reproduces existing results exactly
       - [ ] Benchmark: critical coupling `K_c` vs. `alpha` sweep
     - [ ] 5️⃣ **Bonus:** ZBW ensemble frequency response
-      - [ ] Add a small-amplitude drive-frequency sweep for the external LED drive
+      - [ ] Add a small-amplitude drive-frequency sweep for the external LED drive; use RK45 or DOP853 rather than coarse GA Euler for phase-sensitive response
       - [ ] Compute complex response `χ(Ω) = Ẑ(Ω) / F̂(Ω)` with `Z(t) = r(t) e^{iψ(t)}`
         - [ ] Reuse existing FFT/PSD utilities
       - [ ] Generate Bode plots (magnitude + phase vs. Ω)
@@ -99,10 +100,10 @@
   - [ ] Check TickTick app for overdue tasks.
   - [ ] - [ ] Clean up [Problem 17 coding task notebook](@notebooks/practice-problems/SECTION_C/CODING_TASKS/problem-17-coding-task.ipynb)
   - [ ] Complete problem 18 in [PRACTICE_PROBLEMS.md](@notebooks/practice-problems/PRACTICE_PROBLEMS.md)
-  - [ ] Figure out if there is anything else to do in Path C of [LEARNING_GUIDE.md](@docs/ai-generated-research-notebook/LEARNING_GUIDE.md)
+  - [x] Review and correct the benchmark, norm-tolerance, and quantum-depth claims in [LEARNING_GUIDE.md](@docs/ai-generated-research-notebook/LEARNING_GUIDE.md); unrelated Path C exercises remain separate
   - [ ] **Bonus:** Complete capstone project (see [physical-units-and-crt-clocks.ipyb](@notebooks/capstone-project-notebooks/physical-units-and-crt-clocks.ipynb))   
 - [ ] CLI Upgrades
-  - [ ] Add CLI command(s) that generate a benchmark 'rundown'.
+  - [ ] Add a CLI command that generates the benchmark rundown by wrapping `run_rigorous_benchmarks()` and `update_report_table()`.
   - [ ] scriber-core CLI color-coding.
     - [ ] Create color-coding scheme for CLI messages that involve physical units (e.g., some of the printed messages in
       @notebooks/capstone-project-notebooks/physical-units-and-crt-clocks.ipynb ).

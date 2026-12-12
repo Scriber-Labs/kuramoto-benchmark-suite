@@ -18,7 +18,7 @@ Updated Bottom line (Dec 12, 2026): the benchmark sweep has been revised and its
 
 - GA rotor solvers: retain the specific RKMK4 exact two-node and DOPRI54 round-trip test findings from the original audit, but remove the broad “best tested” ranking. The new benchmark measures GA Euler only. The dim-3 predictor-corrector test checks finiteness, not accuracy or norm preservation; that test exists, but it does not close those validation gaps.
 
-- Quantum SCF bridge: the classical mean-field calculation and absence of entangling gates remain important caveats. One-layer circuit depth describes a generated update, not an end-to-end hardware run or an O(1)-depth full simulation. The README still advertises O(1) circuit depth and should qualify that claim; no hardware result is established here.
+- Quantum SCF bridge: the README, learning guide, benchmark rundown, CLI, and solver docs now qualify the classically computed mean field and generated single-qubit gate layer; none claims demonstrated end-to-end hardware execution or constant-depth full simulation.
 
 - ZBW ensembles: the benchmark changes do not test whether the φ-Shield prevents spurious phase-locking. The high-effective-resistance/locking check remains open. The 1-based coprime construction also makes node 1 adjacent to every other node, so retain that topology caveat.
 
@@ -33,11 +33,11 @@ Verification of the original “Fix before citing these results” items:
 - The unsupported DOPRI54, quantum/shot-sampling accuracy rows and “12/12” diagnostic claim are no longer presented as verified measurements in the current rundown; the old diagnostics are explicitly marked unverified pending exported data.
 - The current rundown no longer labels the measured Euler run as RKMK3/RKMK4, and it describes historical time-reversal error as a dimensionless phase error rather than a time. The old values remain in this historical response trail/PDF and should not be cited as current results.
 
-The focused benchmark tests pass (4 tests); Ruff, Black, and `git diff --check` pass for the benchmark files. This is not a fresh full-suite or CI run, so remove the old “last 9 CI runs passed” wording from any current-status summary. The older `scripts/data/benchmark/rigorous_results.json` is retained as a labeled legacy duplicate; cite only the canonical artifact for current results.
+The full pytest suite passes (116 tests), including the dedicated half-angle/DOP853 regression; Ruff, Black, and targeted `git diff --check` also pass. CI was not rerun, so do not treat the old “last 9 CI runs passed” wording as current. The old result artifact is archived as `scripts/data/benchmark/archive/rigorous_results_legacy.json`; cite only the canonical artifact for current results.
 
 TODO impact:
 
-- 🚨 START HERE: the README-update task is the only direct follow-up. In addition to any benchmark narrative, qualify its O(1)-depth and φ-Shield claims; neither is established by these benchmark fixes. The impedance/phasor subtasks and their Markdown updates are unaffected and should not be marked complete because the benchmark rundown changed.
-- Path C: no listed task is directly completed or invalidated by the benchmark fixes. Problem 17/CRT and Problem 18 remain their own work; optionally check the physical-units-and-CRT-clocks capstone for any copied time-unit claim, but there is no evidence this benchmark change altered it.
+- 🚨 START HERE: the README claim-audit task and the dedicated Stage 3 half-angle regression are now complete. Stage 1/5 notes direct phase-sensitive locking and response work to RK45/DOP853; Stage 4 remains open and now points to the production RHS in `KuramotoModel._rhs` plus both benchmark helpers.
+- Path C: the benchmark, norm-tolerance, and quantum-depth claims in the learning guide are corrected. The physical-units-and-CRT-clocks capstone contains no “picosecond”, speedup, or related benchmark headline wording; Problem 17/CRT and Problem 18 remain unaffected.
 
 The current benchmark plot is generated at `plots/benchmarks/runtime_vs_phase_error.png`; the results above refer to the JSON and generated rundown, not an independent visual audit of that image.

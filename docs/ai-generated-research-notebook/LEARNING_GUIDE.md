@@ -62,10 +62,10 @@ By mapping the bivector torque $\Omega(x,y)$ to a vector field, we can use **str
 The non-linear interaction $K \sum \sin(\theta_j - \theta_i)$ is difficult to map directly to a quantum circuit because it requires $O(N^2)$ gates. 
 However, by using the **SCF approximation**, we treat each oscillator as moving in a time-dependent mean field $v_{\text{mean}}(t)$. In our classical source code, this is implemented as the `fast` method in the `RotorSolver`, which scales linearly with the number of oscillators.
 
-### 3.2 $O(1)$ Circuit Depth
-If $v_{\text{mean}}(t)$ is known or approximated classically, the update for all $N$ oscillators can be performed in **parallel** using single-qubit rotation gates $R_z(\phi_i)$:
+### 3.2 Idealized Parallel Gate Layer
+If $v_{\text{mean}}(t)$ has already been computed classically, the update for all $N$ oscillators can be represented in parallel using single-qubit rotation gates $R_z(\phi_i)$:
 $$\phi_i = (\omega_i + K R \sin(\psi - \theta_i)) \Delta t$$
-This result is profound: **A fully coupled Kuramoto system can be simulated on quantum hardware with constant circuit depth.**
+In an idealized gate-depth count, these independent gates form one layer with width $N$. The classical mean-field calculation itself requires work (and data access) that grows with $N$; circuit generation alone does not demonstrate constant-depth end-to-end simulation or execution on quantum hardware.
 
 ---
 
@@ -74,7 +74,7 @@ This result is profound: **A fully coupled Kuramoto system can be simulated on q
 Standard Runge-Kutta methods evaluate linear combinations in Euclidean space $\mathbb{R}^d$, causing numerical trajectories to drift off curved manifolds like $\operatorname{Spin}(n)$ or $\operatorname{SO}(n)$.
 Runge-Kutta Munthe-Kaas (RKMK) solves this by mapping stages into the **Lie algebra** $\mathfrak{g} \cong \bigwedge^2 \mathbb{R}^n$, evaluating velocity fields $\Omega_i$, and advancing the group state via the exponential map:
 $$y_{n+1} = y_n \exp\left(-\frac{\Delta t}{2} \left[\frac{\omega_1 + 2\omega_2 + 2\omega_3 + \omega_4}{6}\right] B\right)$$
-Because $\exp: \mathfrak{spin}(n) \to \operatorname{Spin}(n)$ maps directly into the unit rotor manifold, the invariant $\|R\|^2 = R\tilde{R} = 1$ is preserved to machine precision ($10^{-16}$) without projection.
+Because $\exp: \mathfrak{spin}(n) \to \operatorname{Spin}(n)$ maps directly into the unit rotor manifold, the update is structured to preserve $\|R\|^2 = R\tilde{R} = 1$. The existing RKMK4 norm assertion uses an absolute tolerance of $10^{-12}$, while the DOPRI54 norm assertion uses $10^{-14}$. These are test thresholds, not measurements establishing $10^{-16}$ error or a guarantee for every solver and input.
 
 ### 4.2 Dormand-Prince 5(4) (DOPRI54) with FSAL Caching
 To achieve high-order accuracy with adaptive error control:
@@ -84,7 +84,7 @@ To achieve high-order accuracy with adaptive error control:
 3. **Cartesian Product $\operatorname{Spin}(n)^N$**: The total network manifold is the direct product group $\mathcal{M} = \operatorname{Spin}(n)^N$. The group exponential factorizes cleanly across all $N$ oscillators, allowing vectorized SIMD evaluation while tracking component-wise maximum error across the ensemble.
 
 ### 4.3 Time-Reversal Symmetry & Symplectic Properties
-In conservative systems ($K=0$ or symmetric potential gradients), continuous dynamics are time-reversible ($t \to -t, \omega \to -\omega$). High-order Lie-group integrators (RKMK4 and DOPRI54) preserve time-reversal symmetry up to high-order truncation cancellations, enabling long-time roundtrip reconstructions ($T=50\,\text{s}$) with errors below $10^{-12}$.
+In conservative systems ($K=0$ or symmetric potential gradients), the continuous dynamics are time-reversible ($t \to -t, \omega \to -\omega$). Numerical round trips still have discretization error. The DOPRI54 test checks a one-second forward integration followed by a one-second reverse integration and requires the chordal phase discrepancy to be below $10^{-12}$. A separate 50-second RKMK4 test checks finite output and shape only; it does not establish a 50-second round-trip error bound.
 
 ---
 
@@ -97,7 +97,7 @@ A rule of thumb for Euler-like methods is $\Delta t < 2 / (K + \max|\omega_i|)$.
 A method is **consistent** if the local truncation error goes to zero as $\Delta t \to 0$. The `RotorSolver`'s geometric update is first-order consistent in time, but zeroth-order consistent with the unit-norm constraint (meaning it preserves the constraint exactly, which is a significant advantage over phase-based methods that might suffer from numerical drift if converted to vectors). High-order schemes (RKMK4, DOPRI54) achieve 4th- and 5th-order consistency.
 
 ### 5.3 Convergence (Lax Equivalence Theorem)
-For linear problems, the Lax Equivalence Theorem states that **Consistency + Stability = Convergence**. For nonlinear systems like Kuramoto, convergence is generally guaranteed if the vector field is Lipschitz continuous and the method is stable and consistent. Our benchmarks against RK45 confirm that the GA rotor solver converges to the physical ground truth.
+For linear problems, the Lax Equivalence Theorem states that **Consistency + Stability = Convergence**. For nonlinear systems like Kuramoto, convergence requires suitable stability and regularity conditions. In the checked-in sweep, GA Euler's error decreases from $2.71\times10^{-2}$ to $5.56\times10^{-3}$ at $N=50$ as $\Delta t$ changes from $0.05$ to $0.01$, consistent with first-order convergence for that tested case against a DOP853 numerical reference. DOP853 is not an exact physical ground truth, and this result does not establish convergence for every GA solver.
 
 ---
 

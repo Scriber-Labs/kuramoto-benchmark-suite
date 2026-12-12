@@ -2,7 +2,7 @@
 
 > ⚠️ **AI-GENERATED CONTENT NOTICE:** This document was generated with AI assistance and requires independent verification before its claims are used in research.
 >
-> **Benchmark status:** Records carrying `metadata.legacy_status` were generated with single-run, mismatched coupling implementations and no high-precision reference or per-oscillator phase metric; retain them for provenance, not as comparable results. The revised runner writes schema version 2 with matched coupling contexts, seeded inputs, DOP853 reference errors, timing repeats, and Git provenance. The table below is generated from the canonical `data/benchmark/rigorous_results.json`; check its schema version and Git metadata before citing, and rerun after changing the benchmark code or settings. `scripts/data/benchmark/rigorous_results.json` remains an older duplicate, not the canonical output.
+> **Benchmark status:** Records carrying `metadata.legacy_status` were generated with single-run, mismatched coupling implementations and no high-precision reference or per-oscillator phase metric; retain them for provenance, not as comparable results. The revised runner writes schema version 2 with matched coupling contexts, seeded inputs, DOP853 reference errors, timing repeats, and Git provenance. The table below is generated from the canonical `data/benchmark/rigorous_results.json`; check its schema version and Git metadata before citing, and rerun after changing the benchmark code or settings. `scripts/data/benchmark/archive/rigorous_results_legacy.json` is archived for provenance, not a current result.
 
 ## 🔰 Executive Summary
 
@@ -93,29 +93,28 @@ The previously listed 13-row diagnostic table and “12/12” result are not ret
 
 The suite implements the **Quantum Rotor Solver** (`src/kuramoto/solvers/quantum_rotor.py`) and circuit generator (`src/kuramoto/quantum/circuit_gen.py`). The solver's mean-field is a classical calculation; circuit generation is not evidence of hardware execution or quantum speedup.
 
-### A. The $\mathcal{O}(1)$ Circuit Depth Mechanism
-For all-to-all coupled or mean-field systems, the instantaneous effective torque on oscillator $j$ is:
+### A. Idealized Parallel Gate Layer
+For complete-graph mean-field systems, the instantaneous effective torque on oscillator $j$ is:
 $$\dot{\theta}_j(t) = \omega_j + K R(t) \sin(\psi(t) - \theta_j(t))$$
-Where $R(t)e^{i\psi(t)} = \frac{1}{N}\sum_k e^{i\theta_k(t)}$ is the classical mean field (computed in $\mathcal{O}(N)$ time). 
+where $R(t)e^{i\psi(t)} = \frac{1}{N}\sum_k e^{i\theta_k(t)}$ is the classical mean field.
 
-The generated circuit represents a step with simultaneous single-qubit rotations:
+After that field has been computed classically, the generated update can be represented with simultaneous single-qubit rotations:
 $$U_j(\Delta t) = R_Z\left(\dot{\theta}_j \Delta t\right) = \exp\left(-i \frac{\dot{\theta}_j \Delta t}{2} \sigma_z\right)$$
-These gates can be represented as one single-qubit layer in an idealized circuit-depth count:
-$$\text{Circuit Depth} = 1 = \mathcal{O}(1), \quad \text{Circuit Width} = N = \mathcal{O}(N)$$
+These independent gates form one layer in an idealized gate-depth count, with width $N$. This describes only the generated gate layer: it excludes the classical mean-field computation and data access, state preparation, measurement, hardware connectivity, and other end-to-end costs. No hardware run or constant-depth full simulation is established here.
 
 ### B. Supported Numerical Schemes
 
 The `QuantumRotorSolver` provides three selectable numerical schemes for step integration:
 
 1. **`scheme="statevector"` (Ideal Unitary Evolution):**
-   - Propagates exact continuous unitary evolution on equatorial state $|+\rangle = \frac{|0\rangle + |1\rangle}{\sqrt{2}}$.
-   - Zero measurement variance; deterministic ground truth.
+   - Computes the deterministic phase update for the assumed classical SCF field, without shot noise.
+   - This is not a ground-truth trajectory for the full coupled system or a hardware result.
 2. **`scheme="expectation"` (Exact Pauli Observables):**
-   - Evaluates exact expectation values $\langle X_j \rangle = \cos(\theta_j + \phi_j), \langle Y_j \rangle = \sin(\theta_j + \phi_j)$.
-   - Algebraically equivalent to statevector propagation.
+   - Computes Pauli expectation values analytically from the classically updated phases.
+   - This scheme is deterministic and does not constitute an independent hardware measurement.
 3. **`scheme="shot_sampling"` (Finite Projective Tomography):**
-   - Simulates measurement with shot budget $M$ (e.g., $M \in [256, 1024, 4096]$).
-   - Incurs realistic quantum statistical shot noise scaling as $\mathcal{O}(1/\sqrt{M})$.
+   - Samples synthetic $X$- and $Y$-basis outcomes using the configured shot budget.
+   - The current benchmark does not report accuracy measurements for this scheme or results from quantum hardware.
 
 ### C. Qiskit & OpenQASM 2.0 Integration
 The circuit generation layer outputs standard OpenQASM 2.0 and native `qiskit.QuantumCircuit` layers:
@@ -124,7 +123,7 @@ OPENQASM 2.0;
 include "qelib1.inc";
 qreg q[4];
 
-// Parallel Synchronization Update (O(1) Depth)
+// Parallel single-qubit update; mean field computed classically
 rz(0.041203) q[0];
 rz(0.052841) q[1];
 rz(-0.038102) q[2];

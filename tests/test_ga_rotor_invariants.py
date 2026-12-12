@@ -209,7 +209,7 @@ def test_step_dopri54_and_adaptive_invariants():
     norms = np.sum(updated_rotors**2, axis=1)
     assert np.allclose(norms, 1.0, atol=1e-14)
 
-    # 2. Time-reversal roundtrip over 10s
+    # 2. Time-reversal roundtrip after 1s of forward evolution
     solver_rev = RotorSolver(n_oscillators=6, dim=2, seed=123)
     init_phases = solver_rev.extract_phases()
     dt = 0.005

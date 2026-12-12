@@ -15,7 +15,7 @@
 > >     **Task:** Help me identify and/or manually document and/or manually update `kuramoto-benchmark-suite` so that it 
 > >     implements the suggested fixes/best-practice feedback discussed in @RESPONSES/first-response-2.md.
 > >     ```
-> > - [ ] Junie prompt:
+> > - [x] Junie prompt:
 > >     ```md
 > >     **Tasks:** 
 > >     1. Sweep the `kuramoto-benchmark-suite` and check that the suggested fixes listed in @RESPONSES/first-response-1.md don't require further implementation
@@ -48,16 +48,17 @@
 
 ### Prompt 4
 ```md
-**Context:** Repo updated
+**Context:** Repo has beeb updated with previous changes implemented
 
 **Tasks:** 
-- Update the "Bottom line" list from `TODO/docs/SANITY_CHECKS/DIA/` since updated the repo to address the items listed under "Fix before 
-interpreting these results".
-- Verify the changes fixed all the "Fix before citing these results" items.
-- Identify any items listed under "Bottom line" that need to be edited and/or removed.
-- Identify any subtasks listed under the 🚨 START HERE task that may have been affected by the repo fixes.
-- Identify any subtasks listed under the Path C task that may have been affected by the repo fixes.
-**
+1. Provide an updated "Bottom line" list from `TODO/docs/SANITY_CHECKS/DIA/RESPONSES/first-response-1.md` the reflects 
+changes made by Junie.
+2. Update Kuramoto Benchmark Suite Status Readout.
+3. Verify the changes fixed all the "Fix before citing these results" items.
+  - Identify any items listed under "Bottom line" that need to be edited and/or removed.
+  - Identify any subtasks listed under the 🚨 START HERE task that may have been affected by the repo fixes.
+  - Identify any subtasks listed under the Path C task that may have been affected by the repo fixes.
+4. Update Kuramoto Benchmark Suite Status Readout.
 ```
 
 ### Final Prompt

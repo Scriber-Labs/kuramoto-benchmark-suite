@@ -40,8 +40,11 @@ class QuantumRK45Solver:
         self, current_phases: NDArray[np.floating]
     ) -> NDArray[np.floating]:
         """
-        Uses an O(1) depth parallel Qiskit circuit to measure oscillator coordinates
-        without costly multiqubit entangling gates.
+        Builds parallel single-qubit circuits for oscillator-coordinate observables.
+
+        Classical phase evolution and mean-field work are performed on the host;
+        this prototype does not establish end-to-end constant-depth computation or
+        quantum-hardware performance.
         """
         qc = QuantumCircuit(self.N)
         # 1. State preparation: Encode phase into relative qubit phase

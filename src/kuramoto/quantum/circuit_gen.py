@@ -4,7 +4,9 @@ kuramoto.quantum.circuit_gen
 Quantum circuit generation for Kuramoto synchronization.
 
 Implements the Self-Consistent Field (SCF) mapping to translate classical
-rotor dynamics into parallel quantum rotation gates with O(1) circuit depth.
+rotor updates into parallel single-qubit rotation gates. The mean field is
+computed classically; circuit generation alone does not establish end-to-end
+quantum hardware complexity or performance.
 
 Author: Eigenscribe
 Date: November 2026
@@ -91,7 +93,7 @@ def export_to_qasm(angles: NDArray[np.floating]) -> str:
         'include "qelib1.inc";',
         f"qreg q[{N}];",
         "",
-        "// Parallel Synchronization Update (O(1) Depth)",
+        "// Parallel single-qubit synchronization update (classical mean field)",
     ]
     for i, phi in enumerate(angles):
         qasm.append(f"rz({phi:.6f}) q[{i}];")

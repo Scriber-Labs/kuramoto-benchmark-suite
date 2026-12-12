@@ -6,6 +6,7 @@ import pytest
 
 pytest.importorskip("clifford")
 
+from kuramoto.solvers.rotor import RotorSolver
 from scripts.rigorous_benchmarks import (
     DT_LIST,
     N_LIST,
@@ -17,6 +18,7 @@ from scripts.rigorous_benchmarks import (
     rhs_mean_field,
     rhs_pairwise,
     run_rigorous_benchmarks,
+    run_rk45,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,6 +33,35 @@ def test_pairwise_and_mean_field_rhs_are_equivalent():
     mean_field = rhs_mean_field(omega, coupling=1.5)(0.0, phases)
 
     assert np.allclose(pairwise, mean_field, atol=1e-14)
+
+
+def test_rotor_half_angle_matches_dop853_for_uncoupled_oscillators():
+    """Check rotor phase extraction against a DOP853 angle-space reference."""
+    omega = np.array([-0.7, 0.2, 1.1])
+    initial_phases = np.array([0.3, 1.7, -2.4])
+    times = np.linspace(0.0, 1.5, 31)
+    solver = RotorSolver(
+        n_oscillators=omega.size,
+        natural_frequencies=omega,
+        initial_phases=initial_phases,
+    )
+
+    _, rotor_phases = solver.simulate(
+        K=0.0,
+        t_eval=times,
+        dt_internal=0.05,
+        enforce_nyquist=False,
+        method="geometric",
+    )
+    reference = run_rk45(
+        rhs_mean_field(omega, coupling=0.0),
+        initial_phases,
+        times,
+        method="DOP853",
+    )
+    phase_error = np.angle(np.exp(1j * (rotor_phases - reference)))
+
+    assert np.max(np.abs(phase_error)) < 1e-10
 
 
 def test_accuracy_metrics_detect_phase_error_and_ignore_wrapping():
