@@ -10,10 +10,16 @@
 > > - [x] Reread [`first-response-1.md](@TODO/docs/SANITY_CHECKS/DIA/RESPONSES/first-response-1.md)
 > > - [ ] Read [`second-response-1.md`](@TODO/docs/SANITY_CHECKS/DIA/RESPONSES/second-response-1.md)
 > > - [ ] Read [`kuramoto-benchmark-status-readout-1.md`](@TODO/docs/SANITY_CHECKS/DIA/STATUS_READOUTS/kuramoto-benchmark-status-readout-1.pdf) 
-> > - [ ] Junie prompt: 
+> > - [X] Junie prompt: 
 > >     ```md
 > >     **Task:** Help me identify and/or manually document and/or manually update `kuramoto-benchmark-suite` so that it 
 > >     implements the suggested fixes/best-practice feedback discussed in @RESPONSES/first-response-2.md.
+> >     ```
+> > - [ ] Junie prompt:
+> >     ```md
+> >     **Tasks:** 
+> >     1. Sweep the `kuramoto-benchmark-suite` and check that the suggested fixes listed in @RESPONSES/first-response-1.md don't require further implementation
+> >     2. Provide an updated "Bottom line" list that is an iteration of the one generated in @RESPONSES/first-response-1.md
 > >     ```
 > > - [ ] Dia prompt 4
 > > - [ ] Create a working copies of "bridge lists" for "main questlines"
