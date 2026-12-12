@@ -14,6 +14,7 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.integrate import solve_ivp
 
+from kuramoto.model import _kuramoto_rhs
 from kuramoto.order_parameter import compute_order_parameter
 from kuramoto.solvers.rotor import RotorSolver
 
@@ -30,6 +31,9 @@ SEED: Final[int] = 42
 COUPLING: Final[float] = 1.5
 REPEATS: Final[int] = 3
 PAIRWISE_MAX_N: Final[int] = 200
+GA_METHOD: Final[str] = "vectorized_geometric"
+RKMK4_METHOD: Final[str] = "rkmk4"
+ENFORCE_NYQUIST: Final[bool] = False
 RK45_RTOL: Final[float] = 1e-6
 RK45_ATOL: Final[float] = 1e-9
 REFERENCE_RTOL: Final[float] = 1e-11
@@ -44,12 +48,11 @@ RHS = Callable[[float, PhaseArray], PhaseArray]
 def rhs_pairwise(omega: PhaseArray, coupling: float) -> RHS:
     """Build the explicit all-to-all Kuramoto right-hand side."""
 
-    n = omega.size
+    adjacency = np.ones((omega.size, omega.size), dtype=np.float64)
+    np.fill_diagonal(adjacency, 0.0)
 
     def evaluate(_time: float, phases: PhaseArray) -> PhaseArray:
-        phase_differences = phases[np.newaxis, :] - phases[:, np.newaxis]
-        interaction = np.sin(phase_differences).sum(axis=1)
-        return omega + (coupling / n) * interaction
+        return _kuramoto_rhs(phases, omega, adjacency, coupling)
 
     return evaluate
 
@@ -58,10 +61,7 @@ def rhs_mean_field(omega: PhaseArray, coupling: float) -> RHS:
     """Build the O(N) mean-field right-hand side for a complete graph."""
 
     def evaluate(_time: float, phases: PhaseArray) -> PhaseArray:
-        oscillators = np.exp(1j * phases)
-        mean_field = oscillators.mean()
-        interaction = np.imag(mean_field * np.conjugate(oscillators))
-        return omega + coupling * interaction
+        return _kuramoto_rhs(phases, omega, None, coupling, complete_graph=True)
 
     return evaluate
 
@@ -97,7 +97,7 @@ def run_rotor(
     times: NDArray[np.float64],
     coupling: float,
 ) -> PhaseArray:
-    """Integrate one rotor trajectory using a fixed output-sized Euler step."""
+    """Integrate one rotor trajectory using a fixed output-sized internal step."""
 
     solver = RotorSolver(
         n_oscillators=omega.size,
@@ -108,7 +108,7 @@ def run_rotor(
         K=coupling,
         t_eval=times,
         dt_internal=float(times[1] - times[0]),
-        enforce_nyquist=False,
+        enforce_nyquist=ENFORCE_NYQUIST,
         method=method,
     )
     return phases
@@ -188,6 +188,7 @@ def plot_results(results: dict[str, object], plots_dir: Path) -> None:
         for solver_name, metric_key, time_key in (
             ("RK45", "rk45", "time_rk45"),
             ("GA Euler", "ga", "time_ga"),
+            ("RKMK4", "rkmk4", "time_rkmk4"),
         ):
             metrics = run[metric_key]
             runtime = float(run[time_key])
@@ -219,23 +220,29 @@ def update_report_table(report_path: Path, runs: list[dict[str, object]]) -> Non
         raise ValueError(f"Generated table markers are missing from {report_path}")
 
     rows = [
-        "| N | dt | Coupling path | RK45 median (s) | GA median (s) | RK45 / GA | RK45 max chordal | GA max chordal |",
-        "| ---: | ---: | :--- | ---: | ---: | ---: | ---: | ---: |",
+        "| N | dt | Coupling path | RK45 median (s) | GA Euler median (s) | "
+        "RKMK4 median (s) | RK45 / GA Euler | RK45 / RKMK4 | "
+        "RK45 max chordal | GA Euler max chordal | RKMK4 max chordal |",
+        "| ---: | ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for run in runs:
         rk45_metrics = run["rk45"]
         ga_metrics = run["ga"]
         rows.append(
             "| {N} | {dt:g} | {context} | {time_rk45:.6g} | {time_ga:.6g} | "
-            "{speedup:.3g}x | {rk45_error:.3e} | {ga_error:.3e} |".format(
+            "{time_rkmk4:.6g} | {speedup:.3g}x | {rkmk4_speedup:.3g}x | "
+            "{rk45_error:.3e} | {ga_error:.3e} | {rkmk4_error:.3e} |".format(
                 N=run["N"],
                 dt=run["dt"],
                 context=run["context"],
                 time_rk45=run["time_rk45"],
                 time_ga=run["time_ga"],
+                time_rkmk4=run["time_rkmk4"],
                 speedup=run["speedup"],
+                rkmk4_speedup=run["rkmk4_speedup"],
                 rk45_error=rk45_metrics["max_chordal"],
                 ga_error=ga_metrics["max_chordal"],
+                rkmk4_error=run["rkmk4"]["max_chordal"],
             )
         )
 
@@ -262,7 +269,7 @@ def run_rigorous_benchmarks(
     revision, dirty = git_provenance()
     results: dict[str, object] = {
         "metadata": {
-            "schema_version": 2,
+            "schema_version": 3,
             "T_MAX": t_max,
             "SEED": seed,
             "K": coupling,
@@ -270,6 +277,9 @@ def run_rigorous_benchmarks(
             "DT_LIST": list(dt_list),
             "REPEATS": repeats,
             "PAIRWISE_MAX_N": pairwise_max_n,
+            "GA_METHOD": GA_METHOD,
+            "RKMK4_METHOD": RKMK4_METHOD,
+            "ENFORCE_NYQUIST": ENFORCE_NYQUIST,
             "RK45_RTOL": RK45_RTOL,
             "RK45_ATOL": RK45_ATOL,
             "REFERENCE_METHOD": "DOP853",
@@ -304,11 +314,11 @@ def run_rigorous_benchmarks(
                 atol=REFERENCE_ATOL,
             )
 
-            contexts = [("mean_field", "fast")]
+            contexts = [("mean_field", GA_METHOD)]
             if n <= pairwise_max_n:
                 contexts.insert(0, ("pairwise", "standard"))
 
-            context_outputs: dict[str, PhaseArray] = {}
+            context_outputs: dict[str, dict[str, PhaseArray]] = {}
             for context, ga_method in contexts:
                 rhs = (
                     rhs_pairwise(omega, coupling)
@@ -324,36 +334,57 @@ def run_rigorous_benchmarks(
                     ),
                     repeats,
                 )
-                context_outputs[context] = ga_output
+                rkmk4_output, rkmk4_time = timed_median(
+                    partial(
+                        run_rotor,
+                        RKMK4_METHOD,
+                        omega,
+                        initial_phases,
+                        times,
+                        coupling,
+                    ),
+                    repeats,
+                )
+                context_outputs[context] = {
+                    "ga": ga_output,
+                    "rkmk4": rkmk4_output,
+                }
                 run = {
                     "N": n,
                     "dt": dt,
                     "context": context,
                     "ga_method": ga_method,
+                    "rkmk4_method": RKMK4_METHOD,
                     "time_rk45": rk45_time,
                     "time_ga": ga_time,
+                    "time_rkmk4": rkmk4_time,
                     "speedup": rk45_time / max(ga_time, np.finfo(float).tiny),
+                    "rkmk4_speedup": rk45_time / max(rkmk4_time, np.finfo(float).tiny),
                     "rk45": accuracy_metrics(rk45_output, reference),
                     "ga": accuracy_metrics(ga_output, reference),
+                    "rkmk4": accuracy_metrics(rkmk4_output, reference),
                 }
                 runs.append(run)
                 print(
                     f"N={n} dt={dt:g} {context:>10}: "
-                    f"RK45/GA={run['speedup']:.3g}x | "
-                    f"GA max chordal={run['ga']['max_chordal']:.3e}"
+                    f"RK45/GA Euler={run['speedup']:.3g}x | "
+                    f"RK45/RKMK4={run['rkmk4_speedup']:.3g}x | "
+                    f"RKMK4 max chordal={run['rkmk4']['max_chordal']:.3e}"
                 )
 
             if "pairwise" in context_outputs and "mean_field" in context_outputs:
-                difference = np.max(
-                    np.abs(
-                        np.exp(1j * context_outputs["pairwise"])
-                        - np.exp(1j * context_outputs["mean_field"])
+                for solver_name in ("ga", "rkmk4"):
+                    difference = np.max(
+                        np.abs(
+                            np.exp(1j * context_outputs["pairwise"][solver_name])
+                            - np.exp(1j * context_outputs["mean_field"][solver_name])
+                        )
                     )
-                )
-                if difference > 1e-8:
-                    raise AssertionError(
-                        f"Pairwise and mean-field GA paths disagree (max chordal={difference:.3e})"
-                    )
+                    if difference > 1e-8:
+                        raise AssertionError(
+                            f"Pairwise and mean-field {solver_name} paths disagree "
+                            f"(max chordal={difference:.3e})"
+                        )
 
     output_dir.mkdir(parents=True, exist_ok=True)
     results_path = output_dir / "rigorous_results.json"

@@ -8,7 +8,7 @@ We specialize in **ZBW (Zitterbewegung) Ensembles**—mesoscopic systems driven 
 
 ## 🌟 Key Features & Core Methodology
 
-- **Coordinate-Free Geometric Algebra ($\operatorname{Cl}_{2,0}(\mathbb{R}) / \operatorname{Cl}_{3,0}(\mathbb{R})$):** Multivector rotor evolution on circles $S^1$ and spheres $S^2$, vectorized bivector torques, midpoint, embedded predictor-corrector, Lie-group RKMK4, and adaptive DOPRI 5(4) solvers with exact $U(1)$ phase shift invariance and Hamiltonian energy drift tracking.
+- **Coordinate-Free Geometric Algebra ($\operatorname{Cl}_{2,0}(\mathbb{R}) / \operatorname{Cl}_{3,0}(\mathbb{R})$):** Multivector rotor evolution on circles $S^1$ and spheres $S^2$, vectorized bivector torques, midpoint, embedded predictor-corrector, RKMK4, and adaptive DOPRI 5(4) solvers. RKMK4 is fourth-order for commutative 2D phase dynamics; a seeded DOP853 check measures second-order convergence for RKMK4 and DOPRI54 in one 3D case, so their nominal orders are not claimed on $S^2$.
 - **Classical Adaptive ODE Solvers:** SciPy RK45 integration, with DOP853 used as a high-accuracy numerical reference in the benchmark sweep; neither is an exact physical ground truth.
 - **Quantum SCF Bridge:** Self-Consistent Field mapping of Kuramoto dynamics onto quantum statevectors, expectation values, and shot sampling, with OpenQASM 2.0 circuit generation. A generated update can be represented as parallel single-qubit rotations after a classical mean-field calculation; this is not evidence of constant-depth end-to-end simulation or hardware execution.
 - **The $\phi$-Shield & ZBW Mesoscale Ensembles:** Golden-ratio frequency grids and sparse coprime adjacency are intended to mitigate spurious phase-locking; that effect has not yet been validated.
@@ -174,7 +174,7 @@ The `scripts/` directory contains standalone verification, benchmarking, and exp
 | :--- | :--- | :--- |
 | **Scaling Benchmark** | `python scripts/benchmark_scaling.py` | Times the pairwise and complete-graph mean-field coupling paths of the same seeded `RotorSolver`, with one warm-up and the median of three repeats. The ratio is a coupling-path timing comparison, not a GA-versus-RK45 or end-to-end solver speedup. |
 | **Dash App Data Export** | `python scripts/export_to_dash.py -i data/rotor.npz -o data/dash.json -f json` | Converts `.npz` simulation datasets to structured JSON or CSV with precomputed macroscopic order parameters. |
-| **Rigorous Benchmarks Sweep** | `python scripts/rigorous_benchmarks.py` | Compares GA Euler and SciPy RK45 within matched pairwise and mean-field contexts against a DOP853 numerical reference; saves metrics to `data/benchmark/rigorous_results.json` and figures to `plots/benchmarks/`. |
+| **Rigorous Benchmarks Sweep** | `python scripts/rigorous_benchmarks.py` | Compares GA Euler (`vectorized_geometric` on mean-field rows), RKMK4, and SciPy RK45 within matched pairwise and mean-field contexts against a DOP853 reference; saves schema-versioned metrics and figures. The sweep disables Nyquist substepping to preserve configured time steps. |
 | **GA Rotor Metrics Validation** | `python scripts/validate_ga_rotor_metrics.py` | Validates Hamiltonian energy conservation, phase-space volume contraction $\lambda(t)$, $U(1)$ gauge invariance, and spectral PSD. |
 | **3D Spherical Sync Demo** | `python scripts/viz_3d_sync.py` | Simulates multivector rotor dynamics on the 2-sphere $S^2$ and renders initial vs synchronized states to `plots/3d_sync_demo.png`. |
 

@@ -7,12 +7,12 @@
 **Author:** L. Shriver  
 **Collaborator:** Junie (AI Assistant)  
 **Date:** October 2026  
-**Status:** Research Preprint for arXiv Submission  
+**Status:** Working draft; not submission-ready. Claims require human review against the cited code and artifacts.
 
 ---
 
 ### 1. Abstract
-We present a novel numerical implementation of the Kuramoto model using Geometric Algebra (GA). By encoding oscillator phases as rotors in the even subalgebra of $\operatorname{Cl}_{2,0}(\mathbb{R})$, we derive a pure bivector torque formulation that avoids explicit trigonometric evaluations during the integration step. We demonstrate that this formulation is mathematically equivalent to the standard Kuramoto model while providing a more natural framework for higher-dimensional generalizations and Lie group analysis. Metrics for energy drift, phase-space contraction, and $U(1)$ Lie symmetry invariance are evaluated to verify the robustness of the solver.
+We describe a reproducible Geometric Algebra (GA) implementation of Kuramoto synchronization using rotors in $\operatorname{Cl}_{2,0}(\mathbb{R})$ and $\operatorname{Cl}_{3,0}(\mathbb{R})$. The repository includes matched RK45, GA Euler, and RKMK4 benchmark paths, plus a DOP853-referenced convergence test for 3D rotor methods. In the configured sweep GA Euler is slower and less accurate than RK45; the results do not establish a solver-family speed or accuracy advantage. Circuit-generation and diagnostic capabilities are described separately from hardware results or unexported measurements.
 
 ---
 
@@ -23,8 +23,12 @@ In the standard Kuramoto model, the state of $N$ oscillators is given by phases 
 $$R_i = \exp\left(-\frac{B \theta_i}{2}\right) = \cos\left(\frac{\theta_i}{2}\right) - B \sin\left(\frac{\theta_i}{2}\right)$$
 This rotor acts on a reference vector $\mathbf{e}_1$ to produce an orientation vector $\mathbf{u}_i$:
 $$\mathbf{u}_i = R_i \mathbf{e}_1 \tilde{R}_i = \cos(\theta_i)\mathbf{e}_1 + \sin(\theta_i)\mathbf{e}_2$$
+On $S^1$, a phase-space solver evolves an unconstrained angle and has no unit-vector norm invariant to lose. The norm-drift motivation applies to vector embeddings on $S^2$, not to the scalar phase representation.
 
-#### 2.2 Bivector Torque Dynamics
+#### 2.1.1 Lie-Group Integration Methods
+The 2D RKMK4 update is classical RK4 in the commuting phase variable. For noncommuting 3D stages, the current RKMK4 and DOPRI54 implementations omit inverse-dexp corrections; the seeded DOP853 step-halving test measures approximately second-order convergence for both methods in one $S^2$ case. This is method evidence, not a baseline comparison or a universal order guarantee.
+
+#### 2.1.2 Polarization Field and Wedge-Product Torque
 The classical evolution equation is:
 $$\frac{d\theta_i}{dt} = \omega_i + \frac{K}{N} \sum_{j=1}^{N} \sin(\theta_j - \theta_i)$$
 We observe that the wedge product of two orientation vectors $\mathbf{u}_j$ and $\mathbf{u}_i$ yields a bivector proportional to the sine of their phase difference:
@@ -34,90 +38,73 @@ $$(\mathbf{u}_j \wedge \mathbf{u}_i) \cdot B = \sin(\theta_j - \theta_i)$$
 Thus, the collective interaction term can be rewritten using the mean orientation vector $\mathbf{u}_{mean} = \frac{1}{N} \sum_j \mathbf{u}_j$:
 $$\frac{1}{N} \sum_{j=1}^{N} \sin(\theta_j - \theta_i) = (\mathbf{u}_{mean} \wedge \mathbf{u}_i) \cdot B$$
 
-#### 2.3 Rotor Evolution and Self-Consistent Field (SCF) Optimization
-The total angular velocity $\Omega_i$ (as a bivector) is:
-$$\Omega_{i, \text{total}} = \left( \omega_i + K (\mathbf{u}_{mean} \wedge \mathbf{u}_i) \cdot B \right) B$$
+#### 2.1.3 Rotor Evolution and Complete-Graph Mean Field
+With $B\cdot B=-1$, the code's bivector convention gives the generator
+$$\Omega_{i, \text{total}} = \omega_i B - K(\mathbf{u}_{mean} \wedge \mathbf{u}_i).$$
+Projecting onto $B$ yields the standard attractive phase equation $\dot{\theta}_i=\omega_i+K[(\mathbf{u}_{mean}\wedge\mathbf{u}_i)\cdot B]$.
 
-In a standard all-to-all coupling, computing $\mathbf{u}_{mean}$ for each oscillator individually would lead to an $\mathcal{O}(N^2)$ complexity. However, we implement a **Self-Consistent Field (SCF)** method where the global mean orientation vector $\mathbf{u}_{mean} = \frac{1}{N} \sum_{j=1}^{N} \mathbf{u}_j$ is computed once per time step. This reduces the complexity to $\mathcal{O}(N)$. 
+For a complete graph, the mean orientation vector can be computed once per step in $\mathcal{O}(N)$ work; the complete-graph shortcut is not a reduction for arbitrary sparse networks. The benchmark's mean-field GA Euler path is `vectorized_geometric`.
 
-This approach is physically motivated by the fact that in the thermodynamic limit ($N \to \infty$), each oscillator perceives the ensemble as a unified mean field. In our implementation, the `step_euler_fast` method leverages this SCF optimization to achieve high-performance simulations that remain in close agreement with high-order adaptive integrators like RK45, provided the time step $\Delta t$ is sufficiently small.
+The complete-graph mean-field identity is an exact rewriting of all-to-all coupling, not evidence that the full end-to-end computation is sublinear. Runtime and error measurements are reported in Section 4; they are not equal-accuracy comparisons.
 
 The rotor $R_i$ then evolves according to the geometric equation:
 $$\frac{dR_i}{dt} = -\frac{1}{2} \Omega_{i, \text{total}} R_i$$
 For a small time step $\Delta t$, the update is:
 $$R_i(t + \Delta t) = \exp\left(-\frac{\Omega_{i, \text{total}} \Delta t}{2}\right) R_i(t)$$
 
-#### 2.4 Generalization to $S^2$ (The Lohe Model)
-A primary strength of the GA rotor formulation is its seamless generalization to higher dimensions. In the 3D case (oscillators on a sphere $S^2$), we use the algebra $\operatorname{Cl}_{3,0}(\mathbb{R})$. Each oscillator is a unit vector $\mathbf{u}_i \in \mathbb{R}^3$ generated by a 3D rotor $R_i$ (quaternion).
+#### 2.1.4 Extension to $S^2$ (The Lohe Model)
+The rotor representation also describes 3D orientations on $S^2$, using $\operatorname{Cl}_{3,0}(\mathbb{R})$ and a rotor $R_i$ (quaternion) for each unit vector $\mathbf{u}_i \in \mathbb{R}^3$.
 
-The interaction torque remains identical in form:
-$$\Omega_{i, \text{int}} = K (\mathbf{u}_{mean} \wedge \mathbf{u}_i)$$
-where $\mathbf{u}_{mean} \wedge \mathbf{u}_i$ is now a bivector in 3D space, naturally representing the plane of rotation that pulls $\mathbf{u}_i$ toward the ensemble average. The natural frequency $\omega_i$ is generalized to a constant bivector $B_{\omega, i}$ representing an intrinsic rotation axis. The evolution equation $\frac{dR_i}{dt} = -\frac{1}{2} \Omega_{i, \text{total}} R_i$ remains unchanged, demonstrating the "Geometric Universal" property of this solver.
+The 3D interaction torque is $T_i=K(\mathbf{u}_{mean}\wedge\mathbf{u}_i)$, and the generator is $\Omega_{i,\text{total}}=B_{\omega,i}-T_i$. The exponential update preserves rotor norm, but that structural invariant does not establish a method's convergence order or accuracy.
 
-**Numerical Verification:** We have implemented the 3D vectorized GA solver and verified that for attractive coupling ($K > 0$), a random distribution of oscillators on $S^2$ successfully collapses onto a synchronized state, with the synchronization strength $R = |\mathbf{u}_{mean}|$ increasing from $\approx 0.1$ to $> 0.95$.
+**Numerical Verification:** The repository now includes a DOP853-referenced step-halving test for the 3D RKMK4 and DOPRI54 updates. It does not establish global synchronization or a universal convergence order; the earlier numerical claim that $R$ rises above 0.95 is withdrawn because no corresponding reproducible artifact is committed.
 
-#### 2.5 Fibonacci Frequency Limits and Quasi-Periodic Operator Splitting
-To probe non-resonant invariant tori and phase transitions in the extreme irrational limit, natural frequencies are initialized via consecutive Fibonacci ratios $\omega_k = \omega_0 \frac{F_{k+1}}{F_k}$, representing the golden ratio $\phi = \frac{1+\sqrt{5}}{2}$ continued-fraction convergents.
+#### 2.1.5 Fibonacci Frequencies and Quasi-Periodic Splitting
+A separate experimental mode initializes frequencies from consecutive Fibonacci ratios $\omega_k = \omega_0 \frac{F_{k+1}}{F_k}$, representing convergents to the golden ratio $\phi = \frac{1+\sqrt{5}}{2}$.
 
-To break translational discretization resonances, the integration scheme alternates between the intrinsic frequency frame bivector $\Phi_{\text{int}}$ and the coupled interaction torque bivector $\Phi_{\text{cpl}}$ following the binary Fibonacci word sequence $W_\infty \in \{0, 1\}^\infty$ evaluated via $w_n = 2 + \lfloor(n+1)\phi\rfloor - \lfloor(n+2)\phi\rfloor$. This non-repeating geometric rhythm minimizes numerical secular drift while preserving exact Lie-group manifold invariants.
+The integration scheme can alternate between intrinsic and interaction bivectors following a binary Fibonacci word. This splitting is independent of the coprime sampler and is not evidence that the sequence minimizes secular drift.
+
+### 2.2 Numerical Baselines
+The phase-space baseline is SciPy RK45 (`run_rk45`, `rtol=10^{-6}`, `atol=10^{-9}`). DOP853 (`rtol=10^{-11}`, `atol=10^{-12}`) supplies a tighter numerical reference, not exact physical ground truth. The benchmark compares RK45, GA Euler, and RKMK4 on shared seeded initial conditions and reports the method/context details in Section 4.
 
 ---
 
 ### 3. Metric Tests and Diagnostics
 
-To validate the `RotorSolver`, we implement the following metrics:
+The repository contains utilities and tests for several diagnostics, but most historical numeric values in this draft have no committed, reproducible export and are withdrawn:
 
-1.  **Hamiltonian Energy Drift**: The Kuramoto model on a complete graph is a gradient system in a rotating frame. We track the total energy $H = T + V$:
-    $$V = -\frac{K}{2N^2} \sum_{i,j} \cos(\theta_j - \theta_i)$$
-    Energy drift $\Delta H$ serves as a proxy for integration accuracy (measured $\Delta H \le 1.25 \times 10^{-13}$ for geometric schemes).
-2.  **Phase-Space Contraction ($\lambda$)**: We track the sum of the diagonal entries of the Jacobian, which indicates the rate of volume contraction in phase space ($|\Lambda| \le 4.07 \times 10^{-13}$ in uncoupled limit).
-3.  **$U(1)$ / $\operatorname{SO}(2)$ Global Gauge Invariance**: We verify that a global rotation of all initial rotors $R_i \to R_{\phi} R_i$ results in an identical trajectory for the synchronization strength $r(t)$ and interaction potential $V(t)$ ($\Delta V \le 7.09 \times 10^{-13}$).
-4.  **Time-Reversal Roundtrip Reconstruction**: Integrating forward for $T = 50\,\mathrm{s}$ and backward with $-\Delta t$ across 25,000 steps measures exact symmetry preservation. High-order Lie-group schemes (DOPRI54 at $5.29 \times 10^{-13}$ and RKMK4 at $8.81 \times 10^{-13}$) achieve machine precision.
-5.  **Backward Reconstruction Drift Metric**: We compute $\|\mathbf{x}(0) - \mathbf{x}_{\text{reconstructed}}(0)\|$ across multi-cycle horizons to demonstrate that quasi-periodic Fibonacci operator splitting suppresses resonance accumulation and locks drift to machine precision.
-6.  **Spectral Fidelity**: Comparison of Power Spectral Density (PSD) between the GA rotor solver and a high-order adaptive RK45 solver.
-7.  **Nyquist-Based Anti-Aliasing**: We implement an automatic frequency capping heuristic that prevents "energy allocation" to unresolved frequencies relative to the integration time step $\Delta t$, ensuring stability without requiring extremely small steps for outlier oscillators.
+1. **Energy and phase-space diagnostics:** Energy-drift and contraction helpers exist, but this draft does not claim the previously listed $10^{-13}$ values as current benchmark results.
+2. **$U(1)$ invariance:** The phase-shift invariance test supports the order-parameter result; historical potential-drift numbers are not cited without an exported artifact.
+3. **Time reversal:** The DOPRI54 test checks a one-second forward/reverse trajectory with chordal phase discrepancy below $10^{-12}$. The separate 50-second RKMK4 test checks finite output and shape only; it does not establish a 50-second error bound.
+4. **Fibonacci splitting and spectral diagnostics:** Implementations and walkthroughs exist, but this draft does not claim that splitting suppresses secular drift or that PSD agreement has a particular numerical value.
+5. **Spherical-vector RK45 control:** `test_euclidean_rk45_vector_trajectory_can_drift_off_s2` integrates a constant angular-velocity vector field without projection and measures norm drift. It demonstrates that Euclidean RK45 need not preserve $|\mathbf{u}|=1$; it is not a coupled-Kuramoto accuracy comparison.
+6. **Angular-rate resolution:** `RotorSolver` applies the bound $\min(\pi/r_{\max},\delta\theta/r_{\max})$ when enabled. This is a temporal-resolution heuristic, not a stability guarantee; with the default $\delta\theta=1$ rad, the phase cap is active. The benchmark sweep disables automatic substepping and records that choice in its metadata.
 
 ---
 
 ### 4. Results (Benchmark)
 
-We evaluated the `RotorSolver` on a system of $N=50$ oscillators with coupling $K=1.5$ over $T=5.0$s using $\Delta t = 0.001$. The **Self-Consistent Field (SCF)** optimized "Fast" method was compared against the "Standard" pairwise method and the "RK45" ground truth.
+The current benchmark is the schema-3 artifact `data/benchmark/rigorous_results.json`, generated by `scripts/rigorous_benchmarks.py`. It uses $N\in\{50,100,200,500\}$, $T=2$, $K=1.5$, seed 42, $\Delta t\in\{0.05,0.01\}$, one warm-up and the median of three timing repeats. Pairwise rows stop at $N=200$; mean-field rows extend to $N=500$. DOP853 is a numerical reference, not physical ground truth.
 
-| **Metric** | **Method: Standard** | **Method: Fast** | **Method: Geometric** | **Method: Vectorized GA** |
-|:-----------|:---------------------|:-----------------|:----------------------|:--------------------------|
-| Execution Time | ~0.08s | ~0.04s | ~14s | **~0.06s** |
-| Max Phase Diff | Ref | $< 10^{-10}$ | $< 10^{-10}$ | $< 10^{-10}$ |
-| $U(1)$ Invariance | - | - | Passed ($10^{-15}$) | Passed (Exact) |
+At $N=50$, $\Delta t=0.01$, mean-field context, median runtimes are about 1.41 ms (RK45), 10.12 ms (GA Euler), and 32.83 ms (RKMK4); maximum chordal errors are about $2.65\times10^{-5}$, $5.56\times10^{-3}$, and $1.54\times10^{-10}$. These are not equal-accuracy timings. In all 14 configured rows GA Euler is slower and has larger phase error than RK45. RKMK4 has different timing and error behavior; the table in `docs/ai-generated-research-notebook/BENCHMARK_RUNDOWN.md` provides the full results. Its metadata currently records `git_dirty: true`, so it is not clean-commit provenance.
 
-#### 4.1 Speedup and Scaling Analysis
-The `vectorized_geometric` method provides a significant performance advantage that scales with system size. While standard pairwise implementations are $O(N^2)$, the mean-field GA rotor solver is $O(N)$.
-
-| **$N$** | **Standard (Pairwise)** | **Vectorized GA (Mean-Field)** | **Speedup** |
-|:--------|:------------------------|:-------------------------------|:------------|
-| 50      | 0.51s                   | 0.005s                         | ~93x        |
-| 100     | 1.07s                   | 0.006s                         | ~180x       |
-| 200     | 2.17s                   | 0.008s                         | ~280x       |
-| 500     | 5.94s                   | 0.010s                         | **~580x**   |
-
-This demonstrates that Geometric Algebra formulations, when properly vectorized and reduced to mean-field interactions, are not only mathematically elegant but computationally superior for large-scale synchronization studies.
-
-#### 4.2 Energy and Synchronization
-The Hamiltonian energy $H(t)$ shows a characteristic decay during the synchronization transition, consistent with the Kuramoto model's nature as a gradient-descent system on the $V$ potential. The phase-space contraction rate $\lambda(t)$ remains negative, indicating the collapse of the volume onto the synchronized manifold.
+#### 4.1 Energy and Synchronization
+Energy and synchronization observables are available in the repository, but no current exported benchmark here establishes monotone energy decay or a negative phase-space contraction rate for the sweep. Such claims require a reproducible parameter-specific artifact.
 
 ---
 
 ### 5. The Quantum Bridge: SCF Linearization and Circuit Depth
 
-A significant advantage of the GA rotor formulation is its direct mapping to quantum hardware. The non-linear Kuramoto interaction can be linearized via a Self-Consistent Field (SCF) approximation:
+A classical Self-Consistent Field (SCF) calculation rewrites the complete-graph phase update using:
 $$\frac{d\theta_i}{dt} = \omega_i + K R(t) \sin(\psi(t) - \theta_i)$$
-where $R(t)e^{i\psi(t)}$ is the complex order parameter.
+where $R(t)e^{i\psi(t)}$ is the classical order parameter. This calculation is performed classically in the current implementation.
 
 #### 5.1 Parallel Phase Gates
 In the quantum mapping, each oscillator is represented by a qubit state $|\psi_i\rangle = \frac{1}{\sqrt{2}}(|0\rangle + e^{i\theta_i}|1\rangle)$. The evolution is driven by a time-dependent Hamiltonian:
 $$H_{\text{eff}}(t) = \sum_{i=1}^{N} \frac{\Omega_i(t)}{2} Z_i$$
 where $Z_i$ is the Pauli-Z operator. Because $H_{\text{eff}}(t)$ contains only single-qubit terms, the evolution operator factors into parallel rotation gates:
 $$U(t, \Delta t) = \bigotimes_{i=1}^{N} R_z(\Omega_i(t) \Delta t)_i$$
-This allows for $\mathcal{O}(1)$ circuit depth per integration step, regardless of the number of oscillators $N$. The GA rotor solver mirrors this structure perfectly, with the vectorized bivector torque acting as the classical co-processor that calculates the rotation angles in parallel.
+After the mean field and update angles are computed classically, the independent gates can be represented as one idealized layer of width $N$. Circuit generation alone does not demonstrate constant-depth end-to-end simulation, hardware execution, or quantum speedup; classical mean-field work, state preparation, data movement, and measurement are outside that gate-layer count.
 
 #### 5.2 Discrete Rotor Synthesis & Operational Accessibility
 When mapping continuous rotor updates onto discrete quantum instruction sets or sub-Nyquist coprime sampling grids, target phases are synthesized from discrete generator rotors $R_m = \exp(-B\pi/m)$ and $R_n = \exp(-B\pi/n)$ with $\gcd(m, n) = 1$. While the unrestricted Bézout relation $nx + my = 1$ requires inverse operations ($x$ or $y < 0$), physical operational accessibility often restricts execution to forward-only gates ($x, y \in \mathbb{Z}_{>0}$). Leveraging the periodic manifold topology $R(\theta + 2\pi) = R(\theta)$ enables exact synthesis via the modular Diophantine equation:
@@ -132,25 +119,19 @@ This formulation guarantees strictly positive integer solutions for all coprime 
 
 For a nonlinear system like the Kuramoto model, understanding the numerical properties of the integration scheme is critical for ensuring that the results are not artifacts of the discretization.
 
-#### 6.1 Consistency and High-Order Lie-Group Integrators
-The `RotorSolver` provides multiple integration orders on $\operatorname{Spin}(n)$:
-1. **1st-Order Geometric Euler**: $R(t+\Delta t) = \exp(-\frac{1}{2}\Omega \Delta t) R(t)$, which is $\mathcal{O}(\Delta t)$ consistent with exact unit-norm preservation.
-2. **4th-Order Runge-Kutta Munthe-Kaas (RKMK4)**: Integrates 4 velocity stages directly on the Lie algebra $\mathfrak{spin}(n)$, achieving $\mathcal{O}(\Delta t^4)$ global convergence and exact time-reversal reconstruction ($8.81 \times 10^{-13}$).
-3. **5th-Order Dormand-Prince (DOPRI54)**: 7-stage embedded Lie-group integrator on the $\operatorname{Spin}(n)^N$ Cartesian product manifold with First-Same-As-Last (FSAL) velocity caching, achieving local extrapolation and machine-precision time-reversal fidelity ($5.29 \times 10^{-13}$).
-4. **Embedded Adaptive Stepping**: Manifold-preserving step-size controller ($\text{LTE} \le \text{tol}$) with dynamic step scaling $\Delta t \propto \text{tol}^{1/p}$.
+#### 6.1 Consistency and Lie-Group Integrators
+Geometric Euler is first-order in time and its exponential update preserves rotor norm. On $S^1$, RKMK4 reduces to classical RK4 in the commuting angle variable. On $S^2$, current RKMK4 and DOPRI54 stages omit inverse-dexp corrections; the committed step-halving test measures approximately second-order convergence for one seeded case, not their nominal fourth- or fifth-order in general. Norm preservation is not an accuracy estimate.
 
 #### 6.2 Stability
-Stability in the Kuramoto model is governed by the coupling strength $K$ and the spread of natural frequencies $\omega_i$. A standard stability criterion requires:
-$$\Delta t < \frac{2}{L}$$
-where $L$ is the Lipschitz constant of the vector field ($L \approx K + \max|\omega_i|$). We implement a **Nyquist-inspired guard** and adaptive step rejection that automatically adjusts if $\Delta t$ exceeds stability or tolerance limits.
+The code's angular-rate resolution estimate is $r_{\max}=\max_i\|\omega_i\|+|K|\max_i\sum_j|A_{ij}|/N$ (with the scalar absolute value in 2D). When enabled, it limits $\Delta t$ to $\min(\pi/r_{\max},\delta\theta/r_{\max})$. This is a Nyquist-inspired resolution heuristic, not a formal explicit-Euler stability bound; the benchmark sets `ENFORCE_NYQUIST=false` so its configured steps are retained.
 
 #### 6.3 Convergence
-Numerical convergence is demonstrated by the vanishing of the error relative to the "ground truth" RK45 solver as $\Delta t \to 0$. Our benchmarks show that high-order Lie-group schemes achieve $< 10^{-6}$ RMSE at $\Delta t = 0.01$ while preserving the exact algebraic constraints of the $\operatorname{Spin}(n)$ Lie group.
+The benchmark compares against a tighter DOP853 numerical reference, not an exact physical ground truth. At $N=50$, mean-field GA Euler maximum chordal error falls from $2.71\times10^{-2}$ to $5.56\times10^{-3}$ as $\Delta t$ decreases from 0.05 to 0.01, consistent with first-order behavior in that tested setting. The separate 3D RKMK4/DOPRI54 test measures approximately second-order convergence; neither result establishes order for all solver paths or inputs.
 
-#### 6.4 Floquet Theory and Linear Stability of Invariant Tori
-To evaluate the long-term structural stability of quasi-periodic orbits, we analyze the time-dependent variational system $\frac{d\delta\boldsymbol{\theta}}{dt} = \mathbf{J}(t)\delta\boldsymbol{\theta}(t)$. Integrating the fundamental solution $\frac{d\boldsymbol{\Phi}}{dt} = \mathbf{J}(t)\boldsymbol{\Phi}(t)$ with $\boldsymbol{\Phi}(0) = \mathbf{I}$ over a characteristic return cycle yields the monodromy matrix $\mathbf{M} = \boldsymbol{\Phi}(T, 0)$.
+#### 6.4 Floquet Theory and Linear Stability
+The time-dependent variational system $\frac{d\delta\boldsymbol{\theta}}{dt} = \mathbf{J}(t)\delta\boldsymbol{\theta}(t)$ defines a finite-time transition matrix via $\frac{d\boldsymbol{\Phi}}{dt} = \mathbf{J}(t)\boldsymbol{\Phi}(t)$ and $\boldsymbol{\Phi}(0) = \mathbf{I}$. A monodromy matrix is obtained over one period of a periodic orbit; a finite return window on a quasi-periodic trajectory is not automatically Floquet analysis.
 
-The eigenvalues $\mu_k$ of $\mathbf{M}$ define the Floquet multipliers. Structural stability is confirmed when all transverse multipliers satisfy $|\mu_k| \le 1$, with the trivial neutral multiplier $\mu_0 = 1.0$ associated with global $U(1)$ phase translation along the invariant manifold. (For a complete derivation and implementation walkthrough, see `QUASI_PERIODIC_FLOQUET_WALKTHROUGH.md`).
+The eigenvalues $\mu_k$ of $\mathbf{M}$ define the Floquet multipliers; transverse multipliers within the unit circle are a stability condition under the applicable assumptions. The repository has a walkthrough and test, but no exported numerical Floquet results are cited here. See `QUASI_PERIODIC_FLOQUET_WALKTHROUGH.md` for the derivation and implementation context.
 
 ### 7. Conclusion
-The GA rotor formulation provides a robust and mathematically elegant alternative to standard phase-based Kuramoto simulations. It naturally handles the periodic boundary conditions of the $S^1$ manifold and opens the door to simulating synchronization on higher-dimensional spheres ($S^2, S^3$) using the same rotor-based logic in $\operatorname{Cl}_3$ or $\operatorname{Cl}_{3,1}$.
+This repository provides a reproducible benchmark that includes geometric rotor integrators. Current measurements do not show a GA Euler speed or accuracy advantage over RK45; RKMK4 timings and errors vary by configuration, and the 3D RKMK4/DOPRI54 test supports second-order behavior only for its tested case. The rotor representation preserves its norm structurally, while stronger performance, synchronization, hardware, and general convergence claims require additional controlled evidence.

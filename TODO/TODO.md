@@ -1,6 +1,7 @@
 # ✅ TODO.md
 
 - [x] Add a dim-3 predictor-corrector regression test for bivector method-name drift (`tests/test_ga_rotor_invariants.py::test_step_predictor_corrector_dim3_is_finite`).
+- [x] Correct the 3D rotor-to-vector coupling map and measure RKMK4/DOPRI54 convergence against DOP853; both show second order in the tested S² case.
 - [ ] 🪬 SANITY_CHECKS: 
   - [ ] [`sanity_checks.md`](@TODO/docs/SANITY_CHECKS/sanity-checks.md)
   - [ ] Create a working copy of a `readme-rewrite.md` rundown
@@ -9,8 +10,8 @@
   - [x] Update project ['README.md'](@README.md) with the verified benchmark, quantum-circuit, φ-Shield, and test-suite caveats
   - [ ] Impendence & Phasor Extensions
     - [ ] 0️⃣  Preliminaries
-      - [ ] Check whether a phase-lag parameter already exists in `config.py` or `solvers/`
-      - [ ] If it does exist, update any references to the phase-lag parameter to ``alpha``
+      - [x] Search `config.py`, `solvers/`, and `KuramotoModel._rhs`; no phase-lag parameter exists.
+      - [x] Not applicable: no existing phase-lag references need renaming to `alpha`.
     - [ ] 1️⃣  (Graph) Analysis: Effective resistance of a network
       - [ ] Graph analysis preliminary tasks
         - [ ] Locate your graph-theory analysis functions
@@ -79,7 +80,7 @@
       - [ ] Add `alpha` (see first task under 0️⃣ Preliminaries) to the config dataclass (scalar or per-edge matrix)
       - [ ] Optional: derive `K_ij` and `alpha_ij` from per-edge `R, L, C` (or `G, B`)
         - [ ] `K_ij ∝ |V_i||V_j||Y_ij|`, `alpha_ij = arctan(G_ij / B_ij)`
-      - [ ] Update `KuramotoModel._rhs` (passed to the generic RK45 wrapper) and both benchmark helpers (`rhs_pairwise` / `rhs_mean_field`) for `sin(θ_j − θ_i − α_ij)`, or centralize the shared right-hand side to avoid drift
+      - [x] Centralize the unlagged deterministic RHS in `kuramoto.model._kuramoto_rhs` and use it in `KuramotoModel._rhs`, `rhs_pairwise`, and `rhs_mean_field`; extend this shared function with α when the phase-lag feature is implemented.
       - [ ] Update symmetry tracking:
         - [ ] Confirm global U(1) invariance still holds for uniform `alpha`
         - [ ] Disable / flag energy-drift check when `alpha ≠ 0` (no gradient structure)

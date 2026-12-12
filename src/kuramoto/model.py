@@ -48,6 +48,48 @@ PhaseArray = NDArray[np.floating]
 AdjacencyMatrix = NDArray[np.floating]
 
 
+def _kuramoto_rhs(
+    phases: PhaseArray,
+    omega: FrequencyArray,
+    adjacency: AdjacencyMatrix | None,
+    coupling: float,
+    *,
+    complete_graph: bool = False,
+) -> PhaseArray:
+    """Evaluate the deterministic Kuramoto vector field for one phase state.
+
+    Parameters
+    ----------
+    phases : PhaseArray
+        Current oscillator phases.
+    omega : FrequencyArray
+        Natural frequencies.
+    adjacency : AdjacencyMatrix or None
+        Network weights, or ``None`` for a complete graph.
+    coupling : float
+        Global coupling strength.
+    complete_graph : bool, default=False
+        Whether to use the O(N) complete-graph mean-field expression.
+
+    Returns
+    -------
+    PhaseArray
+        Phase derivatives for the supplied state.
+    """
+    if complete_graph:
+        oscillators = np.exp(1j * phases)
+        mean_field = oscillators.mean()
+        interaction = np.imag(mean_field * np.conjugate(oscillators))
+        return omega + coupling * interaction
+
+    if adjacency is None:
+        raise ValueError("adjacency is required for a non-complete graph")
+
+    phase_differences = phases[None, :] - phases[:, None]
+    interaction = np.sum(adjacency * np.sin(phase_differences), axis=1)
+    return omega + (coupling / phases.size) * interaction
+
+
 # ---------------------------------------------------------------------------- #
 # Model Class
 # ---------------------------------------------------------------------------- #
@@ -144,9 +186,13 @@ class KuramotoModel:
         if adjacency_matrix is None:
             A = np.ones((self.n, self.n))
             np.fill_diagonal(A, 0.0)
+            self._is_complete = True
         else:
             validate_adjacency(adjacency_matrix, self.n)
             A = np.asarray(adjacency_matrix, dtype=np.float64)
+            self._is_complete = bool(
+                np.allclose(A, np.ones((self.n, self.n)) - np.eye(self.n))
+            )
         self.A: AdjacencyMatrix = A
 
         # ---- initial conditions ---------------------------------------- #
@@ -189,9 +235,13 @@ class KuramotoModel:
     # ------------------------------------------------------------------ #
     def _rhs(self, _t: float, theta: PhaseArray) -> PhaseArray:
         """Vectorized RHS of the Kuramoto model (and optional noise)."""
-        delta_theta = theta[None, :] - theta[:, None]
-        coupling = np.sum(self.A * np.sin(delta_theta), axis=1)
-        dtheta = self.omega + (self.K / self.n) * coupling
+        dtheta = _kuramoto_rhs(
+            theta,
+            self.omega,
+            self.A,
+            self.K,
+            complete_graph=self._is_complete,
+        )
         if self.noise_std > 0.0:
             dtheta += self.rng.normal(0.0, self.noise_std, size=self.n)
         return dtheta

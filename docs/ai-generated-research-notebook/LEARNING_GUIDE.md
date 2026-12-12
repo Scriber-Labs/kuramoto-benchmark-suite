@@ -20,9 +20,7 @@ In GA, this plane is the **outer product** (wedge product):
 $$\text{Torque}_{ij} = v_j \wedge v_i$$
 When $N$ is large, we interact with the **Mean Field**:
 $$v_{\text{mean}} = \frac{1}{N} \sum_j v_j$$
-The collective torque on oscillator $i$ is:
-$$\Omega_i = K (v_{\text{mean}} \wedge v_i)$$
-This bivector $\Omega_i$ acts as the generator of the rotation. The evolution of the rotor $R_i$ is then:
+The bivector torque is $T_i = K(v_{\text{mean}} \wedge v_i)$. With the repository's rotor convention, the full generator is $\Omega_i = \omega_i e_{12} - T_i$; the minus sign gives the attractive Kuramoto phase interaction. The rotor evolves as:
 $$\frac{dR_i}{dt} = -\frac{1}{2} \Omega_i R_i$$
 
 ### 1.3 Discrete Rotor Composition & Operational Accessibility
@@ -59,8 +57,7 @@ By mapping the bivector torque $\Omega(x,y)$ to a vector field, we can use **str
 
 ## 3. The Quantum Bridge: SCF Mapping
 ### 3.1 Self-Consistent Field (SCF)
-The non-linear interaction $K \sum \sin(\theta_j - \theta_i)$ is difficult to map directly to a quantum circuit because it requires $O(N^2)$ gates. 
-However, by using the **SCF approximation**, we treat each oscillator as moving in a time-dependent mean field $v_{\text{mean}}(t)$. In our classical source code, this is implemented as the `fast` method in the `RotorSolver`, which scales linearly with the number of oscillators.
+Direct pairwise evaluation of the non-linear interaction costs $O(N^2)$ classical work. The **SCF approximation** treats each oscillator as moving in a time-dependent mean field $v_{\text{mean}}(t)$; the `vectorized_geometric` complete-graph path computes that field in $O(N)$ classical work. This does not make the mean-field calculation free or establish end-to-end quantum complexity.
 
 ### 3.2 Idealized Parallel Gate Layer
 If $v_{\text{mean}}(t)$ has already been computed classically, the update for all $N$ oscillators can be represented in parallel using single-qubit rotation gates $R_z(\phi_i)$:
@@ -71,13 +68,13 @@ In an idealized gate-depth count, these independent gates form one layer with wi
 
 ## 4. High-Order Lie-Group Integrators & Cartesian Product Manifolds
 ### 4.1 Runge-Kutta Munthe-Kaas (RKMK4) on Lie Algebras
-Standard Runge-Kutta methods evaluate linear combinations in Euclidean space $\mathbb{R}^d$, causing numerical trajectories to drift off curved manifolds like $\operatorname{Spin}(n)$ or $\operatorname{SO}(n)$.
-Runge-Kutta Munthe-Kaas (RKMK) solves this by mapping stages into the **Lie algebra** $\mathfrak{g} \cong \bigwedge^2 \mathbb{R}^n$, evaluating velocity fields $\Omega_i$, and advancing the group state via the exponential map:
+On $S^1$, integrating the unconstrained angle $\theta$ directly is ordinary Runge-Kutta; there is no unit-norm invariant for an angle-space solver to violate. On $S^2$, an unprojected Euclidean RK45 vector trajectory can drift off the unit sphere; `test_euclidean_rk45_vector_trajectory_can_drift_off_s2` demonstrates this for a constant-rotation example, not a coupled Kuramoto accuracy comparison.
+Runge-Kutta Munthe-Kaas (RKMK) maps stages into the **Lie algebra** $\mathfrak{g} \cong \bigwedge^2 \mathbb{R}^n$ and advances the group state via exponentials. The familiar weighted-stage update is a fourth-order method in the commutative 2D phase case:
 $$y_{n+1} = y_n \exp\left(-\frac{\Delta t}{2} \left[\frac{\omega_1 + 2\omega_2 + 2\omega_3 + \omega_4}{6}\right] B\right)$$
-Because $\exp: \mathfrak{spin}(n) \to \operatorname{Spin}(n)$ maps directly into the unit rotor manifold, the update is structured to preserve $\|R\|^2 = R\tilde{R} = 1$. The existing RKMK4 norm assertion uses an absolute tolerance of $10^{-12}$, while the DOPRI54 norm assertion uses $10^{-14}$. These are test thresholds, not measurements establishing $10^{-16}$ error or a guarantee for every solver and input.
+The implementation preserves rotor norm by composing exponentials, but noncommuting 3D stages require inverse-dexp corrections for the nominal higher orders. A DOP853 comparison in `tests/test_ga_rotor_invariants.py` measures approximately second-order convergence for both RKMK4 and DOPRI54 on one seeded $S^2$ case; this is not a universal bound. Existing norm assertions use tolerances of $10^{-12}$ and $10^{-14}$, which are test thresholds rather than accuracy measurements.
 
 ### 4.2 Dormand-Prince 5(4) (DOPRI54) with FSAL Caching
-To achieve high-order accuracy with adaptive error control:
+The implementation includes an embedded pair and adaptive error control. Its 3D convergence test measures second order for the case above; do not infer fifth-order accuracy on $S^2$ without the missing noncommutative corrections.
 1. **Embedded Pair**: 7 Lie-algebra stages evaluate both a 5th-order candidate $y_5$ and a 4th-order candidate $y_4$, estimating local truncation error directly on the bivector space:
    $$\text{LTE} = \Delta t \left\| \sum_{i=1}^7 (b_i^{(5)} - b_i^{(4)}) \omega_i \right\|_\infty$$
 2. **First-Same-As-Last (FSAL)**: The 7th velocity stage evaluated at the accepted state $y_5$ satisfies $\omega_7 = \Omega(y_5, K)$, which is identical to stage 1 $\omega_1$ of the next step. Reusing this cached bivector reduces the cost from 7 evaluations to 6 per accepted step.
@@ -90,11 +87,10 @@ In conservative systems ($K=0$ or symmetric potential gradients), the continuous
 
 ## 5. Numerical Analysis for Nonlinear Systems
 ### 5.1 Stability
-Numerical stability refers to the property that errors do not grow exponentially over time. For the Kuramoto model, the step size $\Delta t$ must be small enough to resolve the fastest oscillations (the high-frequency natural frequencies $\omega_i$) and the strongest coupling $K$.
-A rule of thumb for Euler-like methods is $\Delta t < 2 / (K + \max|\omega_i|)$.
+Numerical stability and temporal resolution are distinct. With angular frequencies in radians per unit time, the solver estimates $r_{\max}=\max_i\|\omega_i\|+|K|\max_i\sum_j|A_{ij}|/N$ (using the scalar absolute value in 2D) and applies $\Delta t\le\min(\pi/r_{\max},\delta\theta/r_{\max})$, where $\delta\theta$ is `max_phase_increment`. At the default $\delta\theta=1$ rad, the phase-increment cap $1/r_{\max}$ is stricter than $\pi/r_{\max}$ and is active; a $0.5$ rad threshold would only follow from the old, dimensionally inconsistent bound. The rigorous benchmark explicitly disables this automatic substepping. These are resolution rules, not a proof of explicit-Euler stability or accuracy.
 
 ### 5.2 Consistency
-A method is **consistent** if the local truncation error goes to zero as $\Delta t \to 0$. The `RotorSolver`'s geometric update is first-order consistent in time, but zeroth-order consistent with the unit-norm constraint (meaning it preserves the constraint exactly, which is a significant advantage over phase-based methods that might suffer from numerical drift if converted to vectors). High-order schemes (RKMK4, DOPRI54) achieve 4th- and 5th-order consistency.
+A method is **consistent** if the local truncation error goes to zero as $\Delta t \to 0$. Geometric Euler is first-order in time and exponential rotor updates preserve unit norm. The 2D RKMK4 path is fourth-order for its commutative phase dynamics; the tested 3D RKMK4 and DOPRI54 paths are approximately second-order on the documented case. DOPRI54's fifth-order label does not establish fifth-order convergence on $S^2$.
 
 ### 5.3 Convergence (Lax Equivalence Theorem)
 For linear problems, the Lax Equivalence Theorem states that **Consistency + Stability = Convergence**. For nonlinear systems like Kuramoto, convergence requires suitable stability and regularity conditions. In the checked-in sweep, GA Euler's error decreases from $2.71\times10^{-2}$ to $5.56\times10^{-3}$ at $N=50$ as $\Delta t$ changes from $0.05$ to $0.01$, consistent with first-order convergence for that tested case against a DOP853 numerical reference. DOP853 is not an exact physical ground truth, and this result does not establish convergence for every GA solver.

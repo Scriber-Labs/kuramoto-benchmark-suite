@@ -2,54 +2,54 @@
 
 > ⚠️ **AI-GENERATED CONTENT NOTICE:** This document was generated with AI assistance and requires independent verification before its claims are used in research.
 >
-> **Benchmark status:** Records carrying `metadata.legacy_status` were generated with single-run, mismatched coupling implementations and no high-precision reference or per-oscillator phase metric; retain them for provenance, not as comparable results. The revised runner writes schema version 2 with matched coupling contexts, seeded inputs, DOP853 reference errors, timing repeats, and Git provenance. The table below is generated from the canonical `data/benchmark/rigorous_results.json`; check its schema version and Git metadata before citing, and rerun after changing the benchmark code or settings. `scripts/data/benchmark/archive/rigorous_results_legacy.json` is archived for provenance, not a current result.
+> **Benchmark status:** Records carrying `metadata.legacy_status` were generated with single-run, mismatched coupling implementations and no high-precision reference or per-oscillator phase metric; retain them for provenance, not as comparable results. The revised runner writes schema version 3 with seeded inputs, DOP853 reference errors, warm-up/median timing, Git provenance, and explicit RK45, GA Euler, and RKMK4 methods in matched coupling contexts. The GA mean-field path is `vectorized_geometric`; the sweep sets `ENFORCE_NYQUIST=False` to keep its requested time steps unchanged. Outside the sweep, the default 1-rad phase-increment cap is stricter than the corrected $\pi/rate$ angular-frequency bound and therefore active; the earlier 0.5-rad threshold does not apply after the unit correction. The table below is generated from the canonical `data/benchmark/rigorous_results.json`; verify its schema and Git metadata before citing, and rerun after changing benchmark code or settings. `scripts/data/benchmark/archive/rigorous_results_legacy.json` is archived for provenance, not a current result.
 
 ## 🔰 Executive Summary
 
 This rundown describes selected numerical and architectural capabilities in the suite. Capability descriptions are not a substitute for reproducible benchmark evidence:
 1. **Adaptive RK45 (`scipy.integrate.solve_ivp`)**: Classical angle-space baseline; the benchmark uses SciPy's Dormand-Prince RK45 method with either an explicit pairwise or mean-field right-hand side.
 2. **High-Order Lie-Group Geometric Integrators (`kuramoto.solvers.rotor.RotorSolver`)**:
-   - **4th-Order Runge-Kutta Munthe-Kaas (RKMK4)** and **5th-Order Dormand-Prince (DOPRI54)** are implemented as geometric rotor integration methods. Previously reported norm and time-reversal errors are not backed by a committed, reproducible benchmark artifact.
+   - RKMK4 and DOPRI54 are implemented as geometric rotor integration methods. The 2D RKMK4 path is fourth-order for commutative phase dynamics; a seeded DOP853 comparison measures approximately second-order convergence for both methods in one 3D $S^2$ case. This does not establish their order for all inputs, and norm preservation is separate from phase accuracy.
    - **Adaptive Rotor Schemes** include embedded error estimates and adaptive step-size control; reported acceptance ratios have not been independently reproduced here.
-   - **Vectorized Mean-Field GA Solver** uses an $\mathcal{O}(N)$ mean-field calculation on a complete graph. The old $>4000\times$ speedup claim is withdrawn because its baseline used a different coupling algorithm.
+   - **Vectorized Mean-Field GA Solver** uses `vectorized_geometric` and an $\mathcal{O}(N)$ complete-graph field calculation. The old $>4000\times$ speedup claim is withdrawn; current timings are limited to the exact methods and contexts shown below.
 3. **Quantum Rotor Solver & Qiskit Pipeline (`kuramoto.solvers.quantum_rotor.QuantumRotorSolver` & `kuramoto.quantum.circuit_gen`)**: The code generates parallel single-qubit phase rotations for its classical mean-field updates. The mean field is computed classically, no entangling gates are used for that update, and no quantum-hardware execution or end-to-end NISQ performance is established by this document.
 
 ---
 
 ## 1️⃣ Performance & Complexity Scaling
 
-The configured sweep uses system sizes $N \in [50, 100, 200, 500]$, a final time of $T=2\,\mathrm{s}$, and time steps $\Delta t \in [0.05, 0.01]$. Pairwise runs are capped at $N=200$ to bound the cost; mean-field runs cover all configured sizes.
+The configured sweep uses system sizes $N \in [50, 100, 200, 500]$, a final time of $T=2\,\mathrm{s}$, and time steps $\Delta t \in [0.05, 0.01]$. Pairwise runs are capped at $N=200$ to bound the cost; mean-field runs cover all configured sizes. Automatic Nyquist/phase-cap substepping is disabled in this benchmark, as recorded in JSON metadata.
 
 | Solver Architecture | Implemented update | Coupling path | Evidence status |
 | :--- | :--- | :--- | :--- |
 | **Adaptive RK45 (Classical)** | SciPy adaptive ODE integration | Pairwise or mean-field RHS in this benchmark | Timing and error are recorded in the matched sweep below |
-| **Vectorized GA Rotor** | Fixed-step Euler rotor update | $\mathcal{O}(N)$ for complete-graph mean field | GA Euler is slower than RK45 for the tested settings; see matched-context results below |
-| **Geometric RKMK4 / DOPRI54** | Lie-group rotor integration | Pairwise or optimized coupling path | No norm/time-reversal values asserted here |
+| **Vectorized GA Rotor** | Fixed-step Euler rotor update (`vectorized_geometric`) | $\mathcal{O}(N)$ for complete-graph mean field | Timed against RK45 and RKMK4 in matched contexts below |
+| **Geometric RKMK4 / DOPRI54** | Lie-group rotor integration | Pairwise or optimized coupling path | RKMK4 is included in the sweep; 3D order evidence is a separate convergence test |
 | **Adaptive Rotor** | Embedded step-size control | Pairwise or optimized coupling path | No acceptance-ratio or error claim asserted here |
 | **Quantum Rotor** | Single-qubit phase rotations with classical SCF | $\mathcal{O}(N)$ classical mean field | Circuit generation only; no hardware result asserted here |
 
 ### Matched-Method Benchmark Results
 
-Run `uv run python scripts/rigorous_benchmarks.py` to generate the full sweep. The runner uses common seeded inputs, compares RK45 and GA Euler within pairwise and mean-field contexts, warms up before timing, records median `perf_counter` durations, and measures error against DOP853. Pairwise rows are limited to $N\leq 200$; compare speed and accuracy within a coupling context.
+Run `uv run python scripts/rigorous_benchmarks.py` to generate the full sweep. The runner uses common seeded inputs, compares RK45, GA Euler, and RKMK4 within pairwise and mean-field contexts, warms up before timing, records median `perf_counter` durations, and measures error against DOP853. Pairwise rows are limited to $N\leq 200$; compare timing and error within a coupling context. A local run on a dirty worktree records `git_dirty: true` and is not clean-commit provenance.
 
 <!-- BEGIN GENERATED BENCHMARK RESULTS -->
 
-| N | dt | Coupling path | RK45 median (s) | GA median (s) | RK45 / GA | RK45 max chordal | GA max chordal |
-| ---: | ---: | :--- | ---: | ---: | ---: | ---: | ---: |
-| 50 | 0.05 | pairwise | 0.0021856 | 0.0844677 | 0.0259x | 2.612e-05 | 2.707e-02 |
-| 50 | 0.05 | mean_field | 0.0012526 | 0.0088235 | 0.142x | 2.612e-05 | 2.707e-02 |
-| 50 | 0.01 | pairwise | 0.0021472 | 0.410383 | 0.00523x | 2.652e-05 | 5.560e-03 |
-| 50 | 0.01 | mean_field | 0.0012892 | 0.0347675 | 0.0371x | 2.652e-05 | 5.560e-03 |
-| 100 | 0.05 | pairwise | 0.0050991 | 0.1781 | 0.0286x | 1.763e-05 | 2.539e-02 |
-| 100 | 0.05 | mean_field | 0.0013633 | 0.0153075 | 0.0891x | 1.763e-05 | 2.539e-02 |
-| 100 | 0.01 | pairwise | 0.0056554 | 0.856743 | 0.0066x | 1.836e-05 | 5.220e-03 |
-| 100 | 0.01 | mean_field | 0.0014171 | 0.0592291 | 0.0239x | 1.836e-05 | 5.220e-03 |
-| 200 | 0.05 | pairwise | 0.0171189 | 0.35922 | 0.0477x | 2.354e-05 | 1.839e-02 |
-| 200 | 0.05 | mean_field | 0.0015769 | 0.0315522 | 0.05x | 2.354e-05 | 1.839e-02 |
-| 200 | 0.01 | pairwise | 0.0169596 | 1.7165 | 0.00988x | 2.500e-05 | 3.783e-03 |
-| 200 | 0.01 | mean_field | 0.0016227 | 0.116864 | 0.0139x | 2.500e-05 | 3.783e-03 |
-| 500 | 0.05 | mean_field | 0.0021143 | 0.11535 | 0.0183x | 1.218e-05 | 7.928e-03 |
-| 500 | 0.01 | mean_field | 0.0022751 | 0.423324 | 0.00537x | 1.225e-05 | 1.625e-03 |
+| N | dt | Coupling path | RK45 median (s) | GA Euler median (s) | RKMK4 median (s) | RK45 / GA Euler | RK45 / RKMK4 | RK45 max chordal | GA Euler max chordal | RKMK4 max chordal |
+| ---: | ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 50 | 0.05 | pairwise | 0.0022922 | 0.0886632 | 0.0088516 | 0.0259x | 0.259x | 2.612e-05 | 2.707e-02 | 5.046e-08 |
+| 50 | 0.05 | mean_field | 0.0013246 | 0.0038985 | 0.0091339 | 0.34x | 0.145x | 2.612e-05 | 2.707e-02 | 5.046e-08 |
+| 50 | 0.01 | pairwise | 0.0024597 | 0.458193 | 0.0331539 | 0.00537x | 0.0742x | 2.652e-05 | 5.560e-03 | 1.540e-10 |
+| 50 | 0.01 | mean_field | 0.0014127 | 0.0101175 | 0.0328298 | 0.14x | 0.043x | 2.652e-05 | 5.560e-03 | 1.540e-10 |
+| 100 | 0.05 | pairwise | 0.0056742 | 0.173981 | 0.0110023 | 0.0326x | 0.516x | 1.763e-05 | 2.539e-02 | 3.299e-08 |
+| 100 | 0.05 | mean_field | 0.0013753 | 0.0059898 | 0.0111322 | 0.23x | 0.124x | 1.763e-05 | 2.539e-02 | 3.299e-08 |
+| 100 | 0.01 | pairwise | 0.0057489 | 0.887979 | 0.0370869 | 0.00647x | 0.155x | 1.836e-05 | 5.220e-03 | 1.291e-10 |
+| 100 | 0.01 | mean_field | 0.0014357 | 0.0129523 | 0.0380124 | 0.111x | 0.0378x | 1.836e-05 | 5.220e-03 | 1.291e-10 |
+| 200 | 0.05 | pairwise | 0.0184336 | 0.358986 | 0.0160676 | 0.0513x | 1.15x | 2.354e-05 | 1.839e-02 | 3.149e-08 |
+| 200 | 0.05 | mean_field | 0.0015586 | 0.0102683 | 0.0163126 | 0.152x | 0.0955x | 2.354e-05 | 1.839e-02 | 3.149e-08 |
+| 200 | 0.01 | pairwise | 0.0186293 | 1.8377 | 0.0465998 | 0.0101x | 0.4x | 2.500e-05 | 3.783e-03 | 1.097e-10 |
+| 200 | 0.01 | mean_field | 0.0016739 | 0.0188251 | 0.0461803 | 0.0889x | 0.0362x | 2.500e-05 | 3.783e-03 | 1.097e-10 |
+| 500 | 0.05 | mean_field | 0.0021075 | 0.0235023 | 0.0305525 | 0.0897x | 0.069x | 1.218e-05 | 7.928e-03 | 1.135e-08 |
+| 500 | 0.01 | mean_field | 0.002492 | 0.0347229 | 0.0690265 | 0.0718x | 0.0361x | 1.225e-05 | 1.625e-03 | 8.429e-11 |
 
 <!-- END GENERATED BENCHMARK RESULTS -->
 
@@ -59,22 +59,25 @@ Run `uv run python scripts/rigorous_benchmarks.py` to generate the full sweep. T
 
 The suite implements high-order geometric numerical integration on the Cartesian product Lie group $\operatorname{Spin}(n)^N \cong \bigotimes_{i=1}^N \operatorname{Cl}_{n,0}(\mathbb{R})$ in `src/kuramoto/solvers/rotor.py`.
 
-### A. Runge-Kutta Munthe-Kaas 4th-Order (RKMK4)
-RKMK4 evaluates 4 stages directly on the Lie algebra $\mathfrak{g} = \mathfrak{spin}(n)^{\oplus N} \cong (\bigwedge^2 \mathbb{R}^n)^N$ without coordinate singularities or angle unwrapping:
+### A. Runge-Kutta Munthe-Kaas (RKMK4)
+In the commutative 2D phase case, the implemented four-stage update is equivalent to classical RK4 in $\theta$:
 - **Stage 1**: $\omega_1 = \Omega(y_0, K)$
 - **Stage 2**: $y_1 = y_0 \exp\left(-\frac{\Delta t}{4} \omega_1 B\right), \quad \omega_2 = \Omega(y_1, K)$
 - **Stage 3**: $y_2 = y_0 \exp\left(-\frac{\Delta t}{4} \omega_2 B\right), \quad \omega_3 = \Omega(y_2, K)$
 - **Stage 4**: $y_3 = y_0 \exp\left(-\frac{\Delta t}{2} \omega_3 B\right), \quad \omega_4 = \Omega(y_3, K)$
 - **Update**: $y_{\text{next}} = y_0 \exp\left(-\frac{\Delta t}{2} \left[\frac{\omega_1 + 2\omega_2 + 2\omega_3 + \omega_4}{6}\right] B\right)$
 
+In 3D, bivector generators do not commute. The current RKMK4 and DOPRI54 stage blends omit inverse-dexp corrections; the reproducible test in `tests/test_ga_rotor_invariants.py` measures slopes about 1.99, 2.00, and 2.00 for both methods at $N=4$, $K=0.8$, seed 21, $T=0.4$, and $\Delta t=0.1, 0.05, 0.025, 0.0125$. Do not claim fourth- or fifth-order convergence on $S^2$ from the method names or this single test.
+
 ### B. Dormand-Prince 5(4) (DOPRI54) with FSAL Velocity Caching
-The 5th-order embedded pair provides local extrapolation on $\operatorname{Spin}(n)^N$:
+The implementation provides an embedded pair and local error estimate on rotor states. The 3D fixed-step convergence test above measures second order for its tested case; the nominal fifth-order tableau does not establish fifth-order convergence on noncommuting $S^2$ dynamics:
 - **First-Same-As-Last (FSAL)**: Evaluates stage 7 at the accepted state $y_5$, reusing it as stage 1 $\omega_1$ for the subsequent step, reducing costly bivector field evaluations from 7 to 6 per accepted step.
 - **Intrinsic Lie-Algebra Error Estimation**:
   $$\text{LTE} = \Delta t \left\| \sum_{i=1}^7 (b_i^{(5)} - b_i^{(4)}) \omega_i \right\|_\infty$$
 - **Step Controller**: $\Delta t_{\text{next}} = \Delta t \cdot \operatorname{clamp}\left(0.9 \left(\frac{\text{tol}}{\text{LTE} + \epsilon}\right)^{1/5}, 0.2, 5.0\right)$.
 
-### C. Embedded Euler-Heun 2(1) Adaptive Scheme
+### C. Embedded Euler-Heun (nominal 2(1)) Adaptive Scheme
+The predictor/corrector tableau is second-order for the commutative 2D phase case. Its order for noncommuting 3D dynamics has not been measured; rotor-norm preservation alone is not evidence of second-order convergence on $S^2$.
 - **Predictor (Order 1)**: $y_{\text{trial}} = y_0 \exp\left(-\frac{\Delta t}{2} \omega_1 B\right)$
 - **Corrector (Order 2)**: $y_{\text{next}} = y_0 \exp\left(-\frac{\Delta t}{2}\left[\frac{\omega_1 + \omega_2}{2}\right] B\right)$
 - **LTE Estimator**: $\text{LTE} = \frac{\Delta t}{4} \|\omega_2 - \omega_1\|_\infty$ with controller scaling $\Delta t \propto \text{tol}^{1/2}$.
@@ -142,7 +145,7 @@ The old accuracy rows are withdrawn: their reference was not sufficiently tighte
 
 1. **Geometric integration:** Rotor methods encode rotations on a unit-norm manifold; numerical preservation and convergence should be supported by targeted tests and exported diagnostics.
 2. **Adaptive methods:** The implementation includes embedded error estimation and step-size control; performance and acceptance statistics are not claimed here.
-3. **Mean-field scaling:** The complete-graph fast path computes the coupling in $\mathcal{O}(N)$ work, but the measured GA Euler implementation was slower than RK45 for the tested settings; see the matched-method results above.
+3. **Mean-field scaling:** The complete-graph fast path computes the coupling in $\mathcal{O}(N)$ work. Use the regenerated matched-method table above for current timing; it does not establish equal-accuracy speedup.
 4. **Quantum circuit generation:** Parallel single-qubit rotations give a shallow gate layer in the generated representation, while the mean-field calculation remains classical; no hardware performance is claimed.
 
 ---

@@ -77,18 +77,18 @@ subgraph Integrator_Ecosystem["5️⃣ Comprehensive Numerical Integration Schem
     end
 
     subgraph Higher_Order_GA_Schemes["C. Geometric & Lie-Group Integrators"]
-        Midpoint_Geom["2nd-Order Geometric Midpoint (step_midpoint_geometric)<br/>2-stage predictor-corrector on Spin(n)"]
+        Midpoint_Geom["Geometric Midpoint-Style Update (step_midpoint_geometric)<br/>3D convergence order requires validation"]
         Pred_Corr["Embedded Predictor-Corrector (step_predictor_corrector)<br/>Heun/Midpoint embedded stages with LTE estimation"]
-        Lie_RKMK4["4th-Order Lie-Group RKMK4 (step_rkmk4)<br/>Runge-Kutta-Munthe-Kaas O(dt<sup>4</sup>) exact Lie evolution"]
-        DOPRI54_Geom["Adaptive DOPRI 5(4) (step_adaptive_dopri54)<br/>7-stage Dormand-Prince Lie stepper with FSAL & PI step control"]
+        Lie_RKMK4["RKMK-Style Rotor Update (step_rkmk4)<br/>4th order in 2D; tested 3D case is 2nd order"]
+        DOPRI54_Geom["Embedded Dormand-Prince Tableau (step_adaptive_dopri54)<br/>3D tested case is 2nd order; FSAL & adaptive control"]
         Adaptive_Emb["Adaptive Embedded Stepper (step_adaptive_embedded)<br/>Automatic dt adjustment with LTE error tolerances"]
     end
 
     subgraph Quantum_SCF_Schemes["D. Quantum Self-Consistent Field (SCF) Solvers"]
-        Q_Statevector["Quantum Statevector Mode (statevector)<br/>Exact unitary evolution U = exp(-i H dt)"]
+        Q_Statevector["Quantum Statevector Mode (statevector)<br/>Deterministic update for a classical SCF field"]
         Q_Expectation["Quantum Expectation Mode (expectation)<br/>Analytical Pauli X, Y, Z observable evaluation"]
-        Q_ShotSampling["Quantum Shot Sampling Mode (shot_sampling)<br/>Projective measurement with stochastic hardware shot noise"]
-        QASM_Gen["OpenQASM 2.0 / 3.0 Exporter (to_qasm)<br/>Exportable parametric quantum circuits"]
+        Q_ShotSampling["Quantum Shot Sampling Mode (shot_sampling)<br/>Synthetic projective sampling; no hardware result"]
+        QASM_Gen["OpenQASM 2.0 Exporter (to_qasm)<br/>Generated circuit; hardware execution not established"]
     end
 
     subgraph SubNyquist_Schemes["E. Dual-Channel Coprime Sub-Nyquist Sampling"]
@@ -100,7 +100,7 @@ end
 subgraph Diagnostics_Layer["6️⃣ Observables, Symmetries & Diagnostics Layer"]
     Obs_Phase["Phase Extraction & Unwrapping Engine<br/>extract_phases(): &theta;<sub>i</sub> = 2 atan2(-b, a) mod 2&pi;"]
     Obs_OP["Order Parameter Engine<br/>- Complex order parameter: r(t) = &lang;exp(i&theta;)&rang;<br/>- Vector order parameter: &lang;v<sub>i</sub>&rang; on S<sup>dim-1</sup><br/>- Synchronization strength: ||r|| or ||&lang;v&rang;||"]
-    Obs_Lie["Lie Symmetry & Invariants Tracker<br/>- U(1) Phase Shift Invariance: d/d&alpha; L = 0<br/>- Noether Energy Drift / Hamiltonian Invariant<br/>- Contraction Rate / Symplectic Inversion Check"]
+    Obs_Lie["Symmetry & Diagnostics Tracker<br/>- U(1) Phase-Shift Invariance<br/>- Energy and Contraction Metrics<br/>- Forward-Backward Round-Trip Residual"]
     Obs_Spectral["Spectral Analytics Engine<br/>- Fourier amplitude spectrum & convergence<br/>- Power Spectral Density (PSD) variability<br/>- Spectral drift detection"]
     Dataset_Out["KuramotoDataset (Immutable Output Container)<br/>Serialization (.npz, .h5, JSON analytics)"]
 end
@@ -170,7 +170,7 @@ The suite organizes numerical integrators into four distinct operational paradig
 - **RHS Formulation**:
   $$\frac{d\theta_i}{dt} = \omega_i + \frac{K}{N}\sum_{j=1}^N A_{ij}\sin(\theta_j - \theta_i)$$
 - **Stepping Mechanism**: Adaptive Runge-Kutta Dormand-Prince 5(4) via `scipy.integrate.solve_ivp`.
-- **Characteristics**: High numerical accuracy for phase-only dynamics; susceptible to phase wrap discontinuities and coordinate singularities without Lie algebra preservation.
+- **Characteristics**: Adaptive angle-space integration for phase-only dynamics. An unwrapped phase has no unit-norm invariant to preserve; a separate Euclidean vector embedding on $S^2$ can drift from unit norm, as shown by the constant-rotation RK45 test.
 
 ---
 
@@ -179,7 +179,7 @@ The suite organizes numerical integrators into four distinct operational paradig
 - **Manifold**: Spin Group $\operatorname{Spin}(2) \cong U(1)$ or $\operatorname{Spin}(3) \cong SU(2)$
 - **Bivector Generator**: $\Omega_i = \omega_i e_{12} - K (v_{\text{mean},i} \wedge v_i)$, $\dot{R}_i = -\frac{1}{2}\Omega_i R_i$
 - **Schemes**:
-  1. `vectorized_geometric` (`rotor`): Fast vectorized Euler stepping on contiguous `_rotor_array` memory buffers $[a_i, b_i]$ with exact rotor exponential update $R_i(t+\Delta t) = \exp(-\frac{1}{2}\Omega_i \Delta t) R_i(t)$.
+  1. `vectorized_geometric` (`rotor`): Vectorized fixed-step Euler update on contiguous `_rotor_array` buffers $[a_i, b_i]$; the exponential rotor update preserves unit norm algebraically, while runtime depends on the full solver path.
   2. `euler_geometric` (`geometric`): Object-level multivector Clifford algebra stepping with geometric wedge products.
   3. `euler_fast` (`fast`): Mean-field acceleration computing the complex order parameter $r = \frac{1}{N}\sum_j e^{i\theta_j}$ in $O(N)$ operations for dense/all-to-all topologies instead of $O(N^2)$ pairwise loops.
   4. `euler_standard` (`standard`): Standard phase-space Euler stepping.
@@ -188,12 +188,12 @@ The suite organizes numerical integrators into four distinct operational paradig
 
 ### Paradigm C: Geometric, Higher-Order & Adaptive Lie-Group Integrators
 - **Module**: `kuramoto.solvers.rotor` (`RotorSolver`)
-- **Manifold**: Lie Group $\operatorname{Spin}(n)$ preserved to machine precision without numerical drift off the sphere.
+- **Manifold**: Rotor exponentials preserve unit norm algebraically; finite-precision error and trajectory accuracy remain separate measurements.
 - **Schemes**:
-  1. `midpoint_geometric` (`midpoint`): 2nd-order geometric midpoint predictor-corrector. Evaluates half-step torque $\Omega_{1/2}$ and applies full-step exponential update on $\operatorname{Spin}(n)$.
-  2. `predictor_corrector` (`pc`): Embedded Heun/Midpoint scheme that simultaneously calculates a 2nd-order predicted state and 3rd-order corrected state to estimate Local Truncation Error (LTE).
-  3. `rkmk4` (`geometric_rk4`): 4th-order Runge-Kutta-Munthe-Kaas Lie-group integrator. Computes 4 Lie-algebra stages $k_1, k_2, k_3, k_4 \in \mathfrak{spin}(n)$, maps through the dexp inverse series, and advances via group exponential map with $O(\Delta t^4)$ local convergence.
-  4. `adaptive_dopri54` (`dopri54`): 7-stage embedded Dormand-Prince 5(4) Lie-group integrator featuring the First-Same-As-Last (FSAL) property, local error estimation $\text{LTE} = \|R^{(5)} - R^{(4)}\|$, and automatic time-step adaptation with PI controllers.
+  1. `midpoint_geometric` (`midpoint`): Geometric midpoint-style update with an exponential rotor step; its convergence order on noncommuting 3D dynamics is not established by the current tests.
+  2. `predictor_corrector` (`pc`): Embedded Euler-Heun predictor/corrector with a local error estimate; its 3D convergence order is not yet measured.
+  3. `rkmk4` (`geometric_rk4`): Four-stage Lie-group rotor update. It reduces to classical fourth-order RK in the commutative 2D phase case; the implementation omits inverse-dexp corrections for 3D stages, where the seeded DOP853 test measures approximately second-order convergence for one case.
+  4. `adaptive_dopri54` (`dopri54`): Seven-stage embedded Dormand-Prince tableau with First-Same-As-Last (FSAL) caching and adaptive step control. Its 3D fixed-step test measures approximately second-order convergence for one case; fifth-order accuracy is not established for noncommuting dynamics.
   5. `adaptive_embedded` (`adaptive`): Embedded adaptive time stepper with configurable `adaptive_rtol`, `adaptive_atol`, `dt_min`, and `dt_max`.
 
 ---
@@ -205,10 +205,10 @@ The suite organizes numerical integrators into four distinct operational paradig
   $$\Omega_j(t) = \omega_j + \frac{K}{N}\sum_k A_{jk}\sin(\theta_k - \theta_j)$$
   $$H(t) = -\frac{1}{2}\sum_{j=1}^N \Omega_j(t)\sigma_j^z, \quad U(\Delta t) = \bigotimes_{j=1}^N R_Z(\Omega_j \Delta t)$$
 - **Execution Modes**:
-  1. `statevector`: Exact unitary statevector propagation ($U^\dagger U = \mathbb{I}$) with machine-precision time reversibility.
+  1. `statevector`: Deterministic statevector propagation for the assumed classically computed SCF field; this is not an end-to-end coupled-system or hardware result.
   2. `expectation`: Analytical Pauli observable extraction $\langle \sigma^x \rangle = \sin\theta_j$, $\langle \sigma^z \rangle = \cos\theta_j$.
-  3. `shot_sampling`: Statistical projective shot sampling on quantum registers simulating real NISQ/QPU measurement noise ($N_{\text{shots}}$).
-  4. `to_qasm()`: OpenQASM 2.0 / 3.0 circuit serialization supporting Clifford+Rz synthesis and hardware execution.
+  3. `shot_sampling`: Synthetic projective sampling with a configurable shot count; it is not a hardware noise model or QPU measurement.
+  4. `to_qasm()`: OpenQASM 2.0 circuit serialization; no hardware execution is established by circuit generation.
 
 ---
 
@@ -225,8 +225,8 @@ The suite organizes numerical integrators into four distinct operational paradig
 
 The diagnostics pipeline (`kuramoto.metrics.analytics_engine`, `kuramoto.order_parameter`, `kuramoto.analysis.spectral`) extracts structural physics metrics across all integration schemes:
 - **Order Parameters**: $r(t) = \left|\frac{1}{N}\sum_j e^{i\theta_j}\right|$, vector order parameter $\langle v \rangle \in S^{n-1}$, and coupling susceptibility $\chi = N(\langle r^2 \rangle - \langle r \rangle^2)$.
-- **Lie Symmetry Invariance**: Continuous phase rotation symmetry tracking $\mathcal{L}_\alpha \theta_j = (\theta_j + \alpha) \pmod{2\pi}$ demonstrating Noether current conservation.
-- **Symplectic Inversion / Reversibility**: Time-reversal residual test comparing forward-backward step recovery ($\Delta t \to -\Delta t$).
+- **Lie Symmetry Invariance**: Tracks global phase-shift invariance; no Noether-current conservation claim is made without a model-specific derivation and metric.
+- **Round-Trip Reversibility**: Time-reversal residual test comparing forward-backward step recovery ($\Delta t \to -\Delta t$); it is not a symplecticity test.
 - **Spectral PSD & Fourier Analysis**: FFT amplitude spectra, power spectral density (Welch method), and peak frequency convergence.
 
 ---

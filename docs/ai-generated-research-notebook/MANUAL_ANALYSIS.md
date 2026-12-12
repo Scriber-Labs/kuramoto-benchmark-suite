@@ -2,7 +2,7 @@
 *Welcome back. Use this document as a structured prompt for your brain to engage with the deliverables we built today.*
 
 > ⚠️ **AI-GENERATED CONTENT NOTICE:** This manual analysis guide was generated with the assistance of an AI (Junie).
-> **Last Updated:** October 2026 — Expanded with focus strategies and session check-ins.
+> **Last Updated:** December 12, 2026 — Updated benchmark and numerical-evidence prompts.
 
 ---
 
@@ -43,11 +43,11 @@ Before you dive in, take a breath and answer these questions honestly:
 ## 🔍 Part 2: Self-Assessment (The "What I Understand" Check)
 *Answer these questions to yourself honestly.*
 
-1. **The Vectorized GA Speedup**: Do I understand *why* the GA solver scaled linearly $O(N)$ while standard solvers often struggle? (Hint: It’s the "Mean-Field" reduction).
+1. **Mean-Field Work vs. Runtime**: Can I explain why complete-graph field evaluation is $O(N)$, yet the current GA Euler timings are slower than RK45? (Hint: compare the full solver paths and numerical errors, not just asymptotic coupling work.)
 2. **The Fluid Flow Analogy**: Can I explain why a "Bivector Torque" is the same thing as "Vorticity" in a fluid? Why does this make sense visually in the streamplots?
 3. **The Quantum Bridge**: Do I see the connection between the rotor update $\exp(\Omega \Delta t)$ and the $R_z$ gate in Qiskit? Why did we call it the "Self-Consistent Field" (SCF) approximation?
-4. **Lie-Group Integrators (RKMK4 & DOPRI54)**: Why does evaluating Runge-Kutta stages directly in the Lie algebra $\mathfrak{spin}(n)$ guarantee exact rotor unit-norm conservation ($\sum R_k^2 = 1$) without numerical projection?
-5. **Time-Reversal Reconstruction**: Why does 5th-order DOPRI54 and 4th-order RKMK4 achieve $\sim 10^{-13}$ machine-precision time-reversal reconstruction over 50 seconds, whereas 2nd-order adaptive schemes accumulate $O(\Delta t^2) \sim 10^{-9}$ error?
+4. **Lie-Group Integrators (RKMK4 & DOPRI54)**: Which part of the exponential update preserves rotor norm structurally, and why is that separate from the measured convergence order on noncommuting $S^2$ dynamics?
+5. **Time-Reversal Reconstruction**: What does the one-second DOPRI54 round-trip test establish, and why does the 50-second RKMK4 test's finite-output check not establish a reconstruction-error bound?
 6. **Operational Accessibility vs. Reversibility**: Why does the ordinary Bézout equation $nx + my = 1$ require negative coefficients (inverse rotations) for $m,n > 1$, and how does modular periodic wrapping $nx + my = 1 + kmn$ enable forward-only positive rotor composition ($R(2\pi/77) = R_7^2 R_{11}^8$)?
 
 ---
@@ -55,7 +55,7 @@ Before you dive in, take a breath and answer these questions honestly:
 ## 🏗️ Part 3: Deep Dive Prompts (The "Hard Parts")
 *These are the "Hard Parts." If these are fuzzy, mark them for our next session.*
 
-- **Manifold Constraints & Lie Exp Map**: Why does exponentiating a bivector $\exp(-\frac{\Delta t}{2}\Omega B)$ preserve unit rotors to machine precision ($10^{-16}$) while standard Euclidean ODE integrators drift away from the circle/sphere?
+- **Manifold Constraints & Lie Exp Map**: Why does an exponential update preserve unit rotor norm algebraically, what floating-point error is actually tested, and how does the unprojected RK45 vector-drift example differ from an $S^1$ angle-space solver?
 - **FSAL Velocity Caching**: In Dormand-Prince 5(4), why is the 7th stage evaluate identical to the 1st stage of the subsequent step, and how does that save $O(N^2)$ bivector torque calculations?
 - **Cartesian Product Manifolds**: How does the product structure $\operatorname{Spin}(n)^N$ allow decoupled per-oscillator rotor updates while enforcing unified ensemble-level error control?
 - **Bivector Algebra**: How exactly does the wedge product $v_i \wedge v_{mean}$ represent a physical pull?

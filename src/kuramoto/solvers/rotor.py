@@ -4,12 +4,12 @@ Geometric GA-based Kuramoto solver using rotors in Cl(dim).
 
 ⚠️ Experimental / Research Mode
 
-Unlike the standard solve_kuramoto() rapper (which uses adaptive RK45 with built-in error control), RotorSolver uses
-fixed-step Euler integration.
+Unlike the standard solve_kuramoto() wrapper (which uses adaptive RK45 with built-in error control), RotorSolver uses
+fixed-step Euler by default and also exposes midpoint, RKMK4, DOPRI54, and adaptive rotor methods.
 
-The solver uses a Nyquist-inspired temporal resolution criterion to help ensure that high-frequency oscillator dynamics
-are adequately resolved. This criterion is supplemented by an explicit maximum phase-increment constraint to prevent
-numerical instabilities.
+The solver uses an angular-frequency resolution heuristic. For a maximum estimated angular rate ``rate`` in radians per
+unit time, its Nyquist-inspired step bound is ``pi / rate``; an independent maximum phase-increment bound is also
+applied, and the smaller limit wins.
 
 The Nyquist-inspired criterion is a resolution heuristic, not a claim that the Nyquist sampling theorem provides an
 Euler stability condition. Explicit Euler accuracy and stability remain separate numerical concerns.
@@ -19,10 +19,6 @@ Users should:
     - Use ``enforce_nyquist=True`` when high-frequency dynamics should be automatically checked;
     - Interpret warnings as indications of possible temporal under-resolution, not as formal stability proofs;
     - Verify results against the classic RK65 solver.
-
-Future work:
-    Implement an adaptive RK45/Dormand-Prince-style stepper for the rotor representation while retaining the geometric
-    state representation.
 
 Each oscillator is represented as a rotor
 
@@ -546,9 +542,9 @@ class RotorSolver:
         b13 = rotor_array[:, 2]
         b23 = rotor_array[:, 3]
 
-        x = a**2 + b12**2 + b13**2 - b23**2
-        y = -2.0 * a * b12 + 2.0 * b13 * b23
-        z = -2.0 * a * b13 - 2.0 * b12 * b23
+        x = a**2 - b12**2 - b13**2 + b23**2
+        y = -2.0 * a * b12 - 2.0 * b13 * b23
+        z = -2.0 * a * b13 + 2.0 * b12 * b23
 
         V = np.column_stack((x, y, z))
 
@@ -611,9 +607,9 @@ class RotorSolver:
         - If symbol is 1 (Frame B priority): the coupled interaction frame torque
           rotation is applied first, followed by the intrinsic frame rotation.
 
-        This non-repeating operator splitting minimizes rational orbital resonances,
-        preserving geometric invariants and reducing secular numerical drift down to
-        machine precision under time-reversal reconstruction.
+        Exponential substeps preserve rotor norm algebraically. Whether the
+        non-repeating sequence reduces resonances or round-trip error is parameter-
+        dependent and must be established by a reproducible measurement.
 
         Parameters
         ----------
@@ -784,10 +780,11 @@ class RotorSolver:
         dt: float,
     ) -> None:
         """
-        4th-order Runge-Kutta-Munthe-Kaas (RKMK4) Lie-group geometric integrator.
+        Apply the RK4-style Lie-group rotor update.
 
-        Advances the rotor state directly on the Spin(n) manifold with O(dt^4)
-        accuracy while strictly preserving unit rotor norms and Lie invariants.
+        The commutative 2D phase update is fourth-order. In 3D, this implementation
+        blends bivector stages without inverse-dexp corrections; the tested S² case
+        converges at second order, so fourth-order accuracy is not claimed there.
 
         Parameters
         ----------
@@ -865,9 +862,8 @@ class RotorSolver:
 
         phases = self.extract_phases()
 
-        # Check if complete all-to-all graph with standard mean-field order parameter
-        complete_graph = np.allclose(self.A, np.ones((self.N, self.N)) - np.eye(self.N))
-        if complete_graph:
+        # Use the graph classification cached at construction rather than rescanning A.
+        if self._is_complete:
             # 1. Compute global order parameter in O(N)
             order_param = np.mean(np.exp(1j * phases))
             R = np.abs(order_param)
@@ -884,11 +880,15 @@ class RotorSolver:
         half = new_phases * 0.5
         cos_half = np.cos(half)
         sin_half = -np.sin(half)
-        blade_idx = self._blade_indices[1]
-        for i, rot in enumerate(self.rotors):
-            rot.value[0] = cos_half[i]
-            rot.value[blade_idx] = sin_half[i]
-        self._sync_array_from_rotors()
+        if self.dim == 2:
+            self._rotor_array[:, 0] = cos_half
+            self._rotor_array[:, 1] = sin_half
+        else:
+            blade_idx = self._blade_indices[1]
+            for i, rot in enumerate(self.rotors):
+                rot.value[0] = cos_half[i]
+                rot.value[blade_idx] = sin_half[i]
+            self._sync_array_from_rotors()
 
     def get_complex_order_parameter(self) -> complex:
         """
@@ -945,11 +945,12 @@ class RotorSolver:
         NDArray[np.float64] | tuple[NDArray[np.float64], ...],
     ]:
         """
-        Take one 5th-order Dormand-Prince (DOPRI54) Lie-group geometric step on Spin(n).
+        Apply one Dormand-Prince tableau step to the Lie-group rotor state.
 
-        Computes 7 Lie-algebra stages from base state y0 on the Cartesian product Lie group
-        Spin(n)^N, producing a 5th-order candidate update, an embedded 4th-order candidate update,
-        and an intrinsic local truncation error (LTE) vector on the Lie algebra.
+        In the commutative 2D case, the tableau has its classical Dormand-Prince order.
+        In 3D, this implementation omits inverse-dexp corrections; the tested S² case
+        converges at second order, so fifth-order accuracy is not claimed there.
+        The method computes an embedded candidate and a Lie-algebra error estimate.
 
         Parameters
         ----------
@@ -963,8 +964,9 @@ class RotorSolver:
         Returns
         -------
         tuple
-            ``(y5, lte, w7)`` where ``y5`` is the 5th-order candidate rotor array, ``lte`` is the
-            maximum Lie-algebra error scaled in radians, and ``w7`` is stage 7 velocity for FSAL.
+            ``(y5, lte, w7)`` where ``y5`` is the nominal high-order candidate rotor array,
+            ``lte`` is the maximum Lie-algebra error scaled in radians, and ``w7`` is stage 7
+            velocity for FSAL. The nominal order is not established for noncommuting 3D stages.
         """
         validate_non_negative_scalar(K, "K")
         if np.isclose(dt, 0.0, atol=1e-15, rtol=0.0):
@@ -1468,7 +1470,7 @@ class RotorSolver:
         dt_internal : float, optional
             Internal Euler timestep. If None, infer from output spacing.
         enforce_nyquist : bool, optional
-            If True, apply Nyquist-inspired temporal-resolution criterion.
+            If True, apply angular-frequency and phase-increment resolution bounds.
         max_phase_increment : float, optional
             Maximum estimated angular phase advance per internal step (radians).
         method : str, optional
@@ -1514,11 +1516,24 @@ class RotorSolver:
 
         # Nyquist-inspired temporal-resolution check and safe sub-stepping
         if enforce_nyquist:
-            max_omega = float(np.max(np.abs(self.omegas)))
-            estimated_max_rate = max_omega + abs(K)
+            if self.dim == 3 and hasattr(self, "omega_bivectors"):
+                intrinsic_bivectors = np.column_stack(
+                    (
+                        self.omegas + self.omega_bivectors[:, 0],
+                        self.omega_bivectors[:, 1],
+                        self.omega_bivectors[:, 2],
+                    )
+                )
+                max_omega = float(np.max(np.linalg.norm(intrinsic_bivectors, axis=1)))
+            else:
+                max_omega = float(np.max(np.abs(self.omegas)))
+            max_normalized_degree = float(
+                np.max(np.sum(np.abs(self.A), axis=1)) / self.N
+            )
+            estimated_max_rate = max_omega + abs(K) * max_normalized_degree
 
             if estimated_max_rate > 0.0:
-                nyquist_dt = 1.0 / (2.0 * estimated_max_rate)
+                nyquist_dt = np.pi / estimated_max_rate
                 phase_increment_dt = max_phase_increment / estimated_max_rate
                 dt_safe = min(nyquist_dt, phase_increment_dt)
 
@@ -1732,7 +1747,7 @@ def step_rkmk4(
     dt: float,
 ) -> NDArray[np.floating]:
     """
-    Perform a 4th-order Runge-Kutta-Munthe-Kaas (RKMK4) Lie-group geometric step.
+    Perform an RK4-style Lie-group geometric step (fourth-order in 2D).
 
     Parameters
     ----------
@@ -1758,7 +1773,7 @@ def step_dopri54(
     dt: float,
 ) -> NDArray[np.floating]:
     """
-    Perform a 5th-order Dormand-Prince (DOPRI54) Lie-group geometric step.
+    Perform an embedded Dormand-Prince Lie-group rotor step; 3D order is not fifth-order.
 
     Parameters
     ----------
