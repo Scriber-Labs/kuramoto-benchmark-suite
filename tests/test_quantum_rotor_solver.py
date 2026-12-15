@@ -6,7 +6,7 @@ from kuramoto.solvers.quantum_rotor import QuantumRotorSolver, step_quantum_scf
 
 def test_quantum_rotor_solver_initialization():
     """Verify solver initialization, defaults, and custom states."""
-    solver = QuantumRotorSolver(n_oscillators=8, seed=42)
+    solver = QuantumRotorSolver(n_oscillators=8, seed=27)
     assert solver.N == 8
     assert len(solver.phases) == 8
     assert len(solver.omegas) == 8
@@ -16,7 +16,7 @@ def test_quantum_rotor_solver_initialization():
 def test_quantum_rotor_schemes_equivalence():
     """Verify that statevector and expectation schemes produce identical trajectories."""
     t_eval = np.linspace(0.0, 2.0, 20)
-    seed = 123
+    seed = 27
     n_oscillators = 10
     K = 1.2
 
@@ -31,7 +31,7 @@ def test_quantum_rotor_schemes_equivalence():
 
 def test_quantum_rotor_order_parameter_bounds():
     """Verify order parameter r(t) bounds [0, 1] during quantum SCF simulation."""
-    solver = QuantumRotorSolver(n_oscillators=15, seed=99)
+    solver = QuantumRotorSolver(n_oscillators=15, seed=27)
     t_eval = np.linspace(0.0, 5.0, 30)
     _, traj = solver.simulate(K=2.0, t_eval=t_eval, scheme="statevector")
 
@@ -57,14 +57,14 @@ def test_quantum_rotor_shot_sampling_statistical_convergence():
         dt=dt,
         scheme="shot_sampling",
         shots=100000,
-        rng=np.random.default_rng(42),
+        rng=np.random.default_rng(27),
     )
     assert np.allclose(exact_next, sampled_next_high, atol=0.03)
 
 
 def test_quantum_rotor_qasm_generation():
     """Verify OpenQASM export from quantum solver instance."""
-    solver = QuantumRotorSolver(n_oscillators=4, seed=42)
+    solver = QuantumRotorSolver(n_oscillators=4, seed=27)
     qasm = solver.to_qasm(K=1.0, dt=0.01)
 
     assert "OPENQASM 2.0;" in qasm
@@ -82,7 +82,7 @@ def test_quantum_rotor_with_topology_adjacency():
     adj_bip = load_topology("bipartite", n=n)
 
     for adj in (adj_ring, adj_sw, adj_bip):
-        solver = QuantumRotorSolver(n_oscillators=n, seed=42, adjacency_matrix=adj)
+        solver = QuantumRotorSolver(n_oscillators=n, seed=27, adjacency_matrix=adj)
         assert solver.adjacency_matrix is not None
         assert solver.adjacency_matrix.shape == (n, n)
 
@@ -120,7 +120,7 @@ def test_quantum_rotor_matches_euler_with_adjacency():
 def test_quantum_rotor_k0_decoupled_drift():
     """Verify that K=0 evolves strictly as exact decoupled phase drift."""
     n_oscillators = 10
-    seed = 42
+    seed = 27
     K = 0.0
     t_eval = np.linspace(0.0, 5.0, 50)
 
@@ -154,7 +154,7 @@ def test_quantum_rotor_k0_decoupled_drift():
 def test_quantum_rotor_unitary_time_reversal():
     """Verify exact unitary gate adjoint invertibility and K=0 step reversibility."""
     n_oscillators = 8
-    seed = 2026
+    seed = 27
     K = 1.5
     dt = 0.01
     n_steps = 50
@@ -199,7 +199,7 @@ def test_quantum_rotor_unitary_time_reversal():
 def test_quantum_rotor_u1_gauge_invariance():
     """Verify SO(2) / U(1) global gauge equivariance and invariant order parameter."""
     n_oscillators = 12
-    seed = 77
+    seed = 27
     K = 1.8
     t_eval = np.linspace(0.0, 3.0, 30)
     alpha = 1.234  # arbitrary global phase shift

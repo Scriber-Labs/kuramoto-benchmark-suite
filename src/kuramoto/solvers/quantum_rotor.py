@@ -26,7 +26,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from kuramoto.quantum.circuit_gen import export_to_qasm, generate_scf_angles
-from kuramoto.utils import resolve_rng
+from kuramoto.utils import DEFAULT_SEED, resolve_rng
 from kuramoto.validation import (
     validate_adjacency,
     validate_intrinsic_frequency_array,
@@ -163,7 +163,7 @@ class QuantumRotorSolver:
     def __init__(
         self,
         n_oscillators: int,
-        seed: int | None = None,
+        seed: int | None = DEFAULT_SEED,
         adjacency_matrix: AdjacencyMatrix | None = None,
         natural_frequencies: NDArray[np.floating] | None = None,
         initial_phases: PhaseArray | None = None,
@@ -176,8 +176,9 @@ class QuantumRotorSolver:
         ----------
         n_oscillators : int
             Number of coupled oscillators (qubits).
-        seed : int, optional
-            Seed for random number generator.
+        seed : int, optional, default ``DEFAULT_SEED``
+            Seed for random number generator. Pass ``None`` to initialize from
+            system entropy.
         adjacency_matrix : AdjacencyMatrix, optional
             Adjacency matrix of shape (N, N) defining the network topology.
         natural_frequencies : NDArray[np.floating], optional
@@ -358,12 +359,12 @@ class QuantumRotorSolver:
 
 def _run_smoke_test() -> None:
     """Quick sanity check for QuantumRotorSolver."""
-    solver = QuantumRotorSolver(n_oscillators=5, seed=42)
+    solver = QuantumRotorSolver(n_oscillators=5, seed=27)
     t_eval = np.linspace(0.0, 1.0, 10)
     t_out, traj_sv = solver.simulate(K=1.5, t_eval=t_eval, scheme="statevector")
     assert traj_sv.shape == (10, 5)
 
-    solver_exp = QuantumRotorSolver(n_oscillators=5, seed=42)
+    solver_exp = QuantumRotorSolver(n_oscillators=5, seed=27)
     _, traj_exp = solver_exp.simulate(K=1.5, t_eval=t_eval, scheme="expectation")
     assert np.allclose(traj_sv, traj_exp, atol=1e-5)
 
@@ -378,7 +379,7 @@ def _run_smoke_test() -> None:
         ],
         dtype=float,
     )
-    solver_adj = QuantumRotorSolver(n_oscillators=5, seed=42, adjacency_matrix=adj)
+    solver_adj = QuantumRotorSolver(n_oscillators=5, seed=27, adjacency_matrix=adj)
     _, traj_adj = solver_adj.simulate(K=1.5, t_eval=t_eval, scheme="statevector")
     assert traj_adj.shape == (10, 5)
 

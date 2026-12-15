@@ -36,20 +36,20 @@ Run `uv run python scripts/rigorous_benchmarks.py` to generate the full sweep. T
 
 | N | dt | Coupling path | RK45 median (s) | GA Euler median (s) | RKMK4 median (s) | RK45 / GA Euler | RK45 / RKMK4 | RK45 max chordal | GA Euler max chordal | RKMK4 max chordal |
 | ---: | ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 50 | 0.05 | pairwise | 0.0022922 | 0.0886632 | 0.0088516 | 0.0259x | 0.259x | 2.612e-05 | 2.707e-02 | 5.046e-08 |
-| 50 | 0.05 | mean_field | 0.0013246 | 0.0038985 | 0.0091339 | 0.34x | 0.145x | 2.612e-05 | 2.707e-02 | 5.046e-08 |
-| 50 | 0.01 | pairwise | 0.0024597 | 0.458193 | 0.0331539 | 0.00537x | 0.0742x | 2.652e-05 | 5.560e-03 | 1.540e-10 |
-| 50 | 0.01 | mean_field | 0.0014127 | 0.0101175 | 0.0328298 | 0.14x | 0.043x | 2.652e-05 | 5.560e-03 | 1.540e-10 |
-| 100 | 0.05 | pairwise | 0.0056742 | 0.173981 | 0.0110023 | 0.0326x | 0.516x | 1.763e-05 | 2.539e-02 | 3.299e-08 |
-| 100 | 0.05 | mean_field | 0.0013753 | 0.0059898 | 0.0111322 | 0.23x | 0.124x | 1.763e-05 | 2.539e-02 | 3.299e-08 |
-| 100 | 0.01 | pairwise | 0.0057489 | 0.887979 | 0.0370869 | 0.00647x | 0.155x | 1.836e-05 | 5.220e-03 | 1.291e-10 |
-| 100 | 0.01 | mean_field | 0.0014357 | 0.0129523 | 0.0380124 | 0.111x | 0.0378x | 1.836e-05 | 5.220e-03 | 1.291e-10 |
-| 200 | 0.05 | pairwise | 0.0184336 | 0.358986 | 0.0160676 | 0.0513x | 1.15x | 2.354e-05 | 1.839e-02 | 3.149e-08 |
-| 200 | 0.05 | mean_field | 0.0015586 | 0.0102683 | 0.0163126 | 0.152x | 0.0955x | 2.354e-05 | 1.839e-02 | 3.149e-08 |
-| 200 | 0.01 | pairwise | 0.0186293 | 1.8377 | 0.0465998 | 0.0101x | 0.4x | 2.500e-05 | 3.783e-03 | 1.097e-10 |
-| 200 | 0.01 | mean_field | 0.0016739 | 0.0188251 | 0.0461803 | 0.0889x | 0.0362x | 2.500e-05 | 3.783e-03 | 1.097e-10 |
-| 500 | 0.05 | mean_field | 0.0021075 | 0.0235023 | 0.0305525 | 0.0897x | 0.069x | 1.218e-05 | 7.928e-03 | 1.135e-08 |
-| 500 | 0.01 | mean_field | 0.002492 | 0.0347229 | 0.0690265 | 0.0718x | 0.0361x | 1.225e-05 | 1.625e-03 | 8.429e-11 |
+| 50 | 0.05 | pairwise | 0.0024043 | 0.0851794 | 0.0084192 | 0.0282x | 0.286x | 1.209e-05 | 2.894e-02 | 3.255e-08 |
+| 50 | 0.05 | mean_field | 0.001272 | 0.0037213 | 0.0083451 | 0.342x | 0.152x | 1.209e-05 | 2.894e-02 | 3.255e-08 |
+| 50 | 0.01 | pairwise | 0.0023867 | 0.425187 | 0.0327092 | 0.00561x | 0.073x | 1.209e-05 | 5.908e-03 | 5.453e-11 |
+| 50 | 0.01 | mean_field | 0.0013696 | 0.0098645 | 0.0324405 | 0.139x | 0.0422x | 1.209e-05 | 5.908e-03 | 5.453e-11 |
+| 100 | 0.05 | pairwise | 0.0054431 | 0.170598 | 0.0106489 | 0.0319x | 0.511x | 4.216e-05 | 2.085e-02 | 4.343e-08 |
+| 100 | 0.05 | mean_field | 0.0013827 | 0.0059202 | 0.0107694 | 0.234x | 0.128x | 4.216e-05 | 2.085e-02 | 4.343e-08 |
+| 100 | 0.01 | pairwise | 0.0056053 | 0.865139 | 0.0359505 | 0.00648x | 0.156x | 4.317e-05 | 4.260e-03 | 1.095e-10 |
+| 100 | 0.01 | mean_field | 0.0015395 | 0.0125023 | 0.0361161 | 0.123x | 0.0426x | 4.317e-05 | 4.260e-03 | 1.095e-10 |
+| 200 | 0.05 | pairwise | 0.0230458 | 0.368387 | 0.0156675 | 0.0626x | 1.47x | 2.030e-05 | 1.519e-02 | 5.367e-08 |
+| 200 | 0.05 | mean_field | 0.0019033 | 0.0107604 | 0.0161521 | 0.177x | 0.118x | 2.030e-05 | 1.519e-02 | 5.367e-08 |
+| 200 | 0.01 | pairwise | 0.0238298 | 1.77472 | 0.0462101 | 0.0134x | 0.516x | 2.076e-05 | 3.120e-03 | 1.325e-10 |
+| 200 | 0.01 | mean_field | 0.0020228 | 0.0182082 | 0.0451051 | 0.111x | 0.0448x | 2.076e-05 | 3.120e-03 | 1.325e-10 |
+| 500 | 0.05 | mean_field | 0.0022801 | 0.0230115 | 0.0292162 | 0.0991x | 0.078x | 4.206e-05 | 5.552e-03 | 1.631e-08 |
+| 500 | 0.01 | mean_field | 0.002517 | 0.0347783 | 0.0687129 | 0.0724x | 0.0366x | 4.206e-05 | 1.128e-03 | 9.422e-11 |
 
 <!-- END GENERATED BENCHMARK RESULTS -->
 
@@ -67,7 +67,7 @@ In the commutative 2D phase case, the implemented four-stage update is equivalen
 - **Stage 4**: $y_3 = y_0 \exp\left(-\frac{\Delta t}{2} \omega_3 B\right), \quad \omega_4 = \Omega(y_3, K)$
 - **Update**: $y_{\text{next}} = y_0 \exp\left(-\frac{\Delta t}{2} \left[\frac{\omega_1 + 2\omega_2 + 2\omega_3 + \omega_4}{6}\right] B\right)$
 
-In 3D, bivector generators do not commute. The current RKMK4 and DOPRI54 stage blends omit inverse-dexp corrections; the reproducible test in `tests/test_ga_rotor_invariants.py` measures slopes about 1.99, 2.00, and 2.00 for both methods at $N=4$, $K=0.8$, seed 21, $T=0.4$, and $\Delta t=0.1, 0.05, 0.025, 0.0125$. Do not claim fourth- or fifth-order convergence on $S^2$ from the method names or this single test.
+In 3D, bivector generators do not commute. The current RKMK4 and DOPRI54 stage blends omit inverse-dexp corrections; the reproducible test in `tests/test_ga_rotor_invariants.py` measures slopes about 1.99, 2.00, and 2.00 for both methods at $N=4$, $K=0.8$, seed 27, $T=0.4$, and $\Delta t=0.1, 0.05, 0.025, 0.0125$. Do not claim fourth- or fifth-order convergence on $S^2$ from the method names or this single test.
 
 ### B. Dormand-Prince 5(4) (DOPRI54) with FSAL Velocity Caching
 The implementation provides an embedded pair and local error estimate on rotor states. The 3D fixed-step convergence test above measures second order for its tested case; the nominal fifth-order tableau does not establish fifth-order convergence on noncommuting $S^2$ dynamics:

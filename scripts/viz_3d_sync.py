@@ -15,7 +15,7 @@ def viz_3d_sync():
     dt = 0.05
     steps = int(T_MAX / dt)
 
-    solver = RotorSolver(n_oscillators=N, dim=3, seed=42)
+    solver = RotorSolver(n_oscillators=N, dim=3, seed=27)
 
     # Setup Figure
     fig = plt.figure(figsize=(12, 5))

@@ -103,7 +103,7 @@ def test_coprime_sampler_wrapper_decimation_and_shapes():
     solver = RotorSolver(
         n_oscillators=n_oscillators,
         natural_frequencies=omegas,
-        seed=101,
+        seed=27,
     )
 
     wrapper = CoprimeSamplerWrapper(solver=solver, M=M, N=N, record_phases=True)
@@ -141,7 +141,7 @@ def test_coprime_sampler_wrapper_no_phases():
     solver = RotorSolver(
         n_oscillators=n_oscillators,
         natural_frequencies=omegas,
-        seed=42,
+        seed=27,
     )
 
     wrapper = CoprimeSamplerWrapper(solver=solver, M=7, N=11, record_phases=False)
@@ -166,7 +166,7 @@ def test_coprime_gold_standard_baseline_comparison():
     solver_gold = RotorSolver(
         n_oscillators=n_oscillators,
         natural_frequencies=omegas.copy(),
-        seed=777,
+        seed=27,
     )
     t_eval_dense = np.arange(total_steps + 1) * dt
     _, phases_dense = solver_gold.simulate(
@@ -182,7 +182,7 @@ def test_coprime_gold_standard_baseline_comparison():
     solver_coprime = RotorSolver(
         n_oscillators=n_oscillators,
         natural_frequencies=omegas.copy(),
-        seed=777,
+        seed=27,
     )
     wrapper = CoprimeSamplerWrapper(solver=solver_coprime, M=M, N=N, record_phases=True)
     result = wrapper.simulate(K=1.5, dt=dt, total_steps=total_steps, method="fast")
@@ -214,7 +214,7 @@ def test_coprime_drift_amplification_diagnostic():
     solver_clean = RotorSolver(
         n_oscillators=n_oscillators,
         natural_frequencies=omegas.copy(),
-        seed=42,
+        seed=27,
     )
     diag_clean = detect_spectral_drift(
         solver=solver_clean,
@@ -232,7 +232,7 @@ def test_coprime_drift_amplification_diagnostic():
     solver_drifting = RotorSolver(
         n_oscillators=n_oscillators,
         natural_frequencies=omegas.copy(),
-        seed=42,
+        seed=27,
     )
     diag_drifting = detect_spectral_drift(
         solver=solver_drifting,
@@ -262,7 +262,7 @@ def test_spectral_drift_injection_uses_resolved_stepper(
     solver = RotorSolver(
         n_oscillators=4,
         natural_frequencies=np.ones(4),
-        seed=42,
+        seed=27,
     )
     expected_step = getattr(solver, expected_step_name)
     calls = 0

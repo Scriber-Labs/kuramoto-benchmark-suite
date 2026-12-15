@@ -1,4 +1,4 @@
-# `readme_rewrite.md`
+# `rundown_boilerplate.md`
 
 > ### 🔰 Rundown
 > > #### 🔖 Bootstrap a golden-example of a `README.md` for the `scriber-core` repository.

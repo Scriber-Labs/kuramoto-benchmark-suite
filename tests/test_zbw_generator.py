@@ -143,7 +143,7 @@ class TestPhaseEvolutionDerivatives:
     def test_deterministic_output(self) -> None:
         """Same inputs produce identical outputs."""
         gen = ZBWKuramotoDataGenerator(num_oscillators=10, coupling_K=0.8)
-        phases = np.random.default_rng(42).uniform(0, 2 * np.pi, 10)
+        phases = np.random.default_rng(27).uniform(0, 2 * np.pi, 10)
         dtheta1 = gen.phase_evolution_derivatives(time=1.0, phases=phases)
         dtheta2 = gen.phase_evolution_derivatives(time=1.0, phases=phases)
         assert np.allclose(dtheta1, dtheta2)
@@ -161,7 +161,7 @@ class TestOrderParameter:
 
     def test_incoherent_state(self) -> None:
         """Uniformly distributed phases give r near 0."""
-        rng = np.random.default_rng(42)
+        rng = np.random.default_rng(27)
         gen = ZBWKuramotoDataGenerator(num_oscillators=1000)
         phases = rng.uniform(0, 2 * np.pi, 1000)
         z = gen.compute_order_parameter(phases)
@@ -171,7 +171,7 @@ class TestOrderParameter:
     def test_order_parameter_bounds(self) -> None:
         """Order parameter magnitude is always in [0, 1]."""
         gen = ZBWKuramotoDataGenerator(num_oscillators=50)
-        rng = np.random.default_rng(123)
+        rng = np.random.default_rng(27)
         for _ in range(10):
             phases = rng.uniform(0, 2 * np.pi, 50)
             z = gen.compute_order_parameter(phases)
@@ -181,7 +181,7 @@ class TestOrderParameter:
     def test_phase_shift_invariance(self) -> None:
         """Shifting all phases by constant preserves r magnitude."""
         gen = ZBWKuramotoDataGenerator(num_oscillators=20)
-        rng = np.random.default_rng(42)
+        rng = np.random.default_rng(27)
         phases = rng.uniform(0, 2 * np.pi, 20)
         z1 = gen.compute_order_parameter(phases)
         shifted = phases + np.pi / 4

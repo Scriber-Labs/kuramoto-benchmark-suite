@@ -236,7 +236,7 @@ def export_for_dash(
     ...     coupling=1.5,
     ...     timesteps=100,
     ...     dt=0.02,
-    ...     seed=42,
+    ...     seed=27,
     ... )
     >>> export_for_dash(data, "output.json")  # doctest: +SKIP
     """
@@ -367,7 +367,7 @@ def export_for_dash_stream(
     ...     coupling=1.5,
     ...     timesteps=100,
     ...     dt=0.02,
-    ...     seed=42,
+    ...     seed=27,
     ... )
     >>> export_for_dash_stream(data, "output.jsonl")  # doctest: +SKIP
     """
@@ -515,7 +515,7 @@ def _run_smoke_test() -> None:
         coupling=1.5,
         timesteps=50,
         dt=0.02,
-        seed=42,
+        seed=27,
     )
 
     import os

@@ -242,7 +242,7 @@ dataset = generate_kuramoto_dataset(
     solver_type="rk45" | "vectorized_geometric" | "rkmk4" | "dopri54" | "midpoint" | "quantum_statevector" | "shot_sampling",
     timesteps=1000,
     dt=0.01,
-    seed=42,
+    seed=27,
 )
 ```
 Outputs standard immutable `KuramotoDataset` with `.theta`, `.dtheta`, `.time`, `.omega`, and `.order_parameter`.

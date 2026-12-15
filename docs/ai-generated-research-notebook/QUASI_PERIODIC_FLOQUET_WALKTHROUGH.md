@@ -70,7 +70,7 @@ solver = RotorSolver(
     n_oscillators=N,
     dim=2,
     natural_frequencies=omegas,
-    seed=42,
+    seed=27,
 )
 ```
 
@@ -249,7 +249,7 @@ $$\sigma_k = \frac{1}{T} \ln |\mu_k|$$
 T_cycle = 2.0 * np.pi / np.min(omegas)
 t_eval_cycle = np.linspace(0.0, T_cycle, 200)
 
-solver_floquet = RotorSolver(n_oscillators=N, dim=2, natural_frequencies=omegas, seed=42)
+solver_floquet = RotorSolver(n_oscillators=N, dim=2, natural_frequencies=omegas, seed=27)
 t_out, phases_cycle = solver_floquet.simulate(
     K=K, t_eval=t_eval_cycle, dt_internal=0.005, quasi_periodic_step=True
 )

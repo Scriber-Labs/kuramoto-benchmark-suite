@@ -69,7 +69,7 @@ def test_quasi_periodic_rotor_norm_preservation_and_drift_reconstruction():
         n_oscillators=N,
         dim=2,
         natural_frequencies=generate_fibonacci_frequencies(N, base_frequency=1.0),
-        seed=101,
+        seed=27,
     )
     initial_uncoupled = solver_uncoupled._rotor_array.copy()
 
@@ -92,7 +92,7 @@ def test_quasi_periodic_rotor_norm_preservation_and_drift_reconstruction():
         n_oscillators=N,
         dim=2,
         natural_frequencies=generate_fibonacci_frequencies(N, base_frequency=1.0),
-        seed=101,
+        seed=27,
     )
     initial_coupled = solver_coupled._rotor_array.copy()
 
@@ -121,7 +121,7 @@ def test_quasi_periodic_simulation_interface():
         n_oscillators=N,
         dim=2,
         natural_frequencies=generate_fibonacci_frequencies(N),
-        seed=42,
+        seed=27,
     )
     t_out, phases_flag = solver.simulate(
         K=1.5, t_eval=t_eval, dt_internal=0.01, quasi_periodic_step=True
@@ -135,7 +135,7 @@ def test_quasi_periodic_simulation_interface():
         natural_frequencies=generate_fibonacci_frequencies(N),
         coupling_strength=1.5,
         solver_type="quasi_periodic",
-        random_seed=42,
+        random_seed=27,
     )
     dataset = model.simulate(t_span=0.4, n_points=9)
     assert dataset.theta.shape == (9, N)
@@ -150,7 +150,7 @@ def test_quasi_periodic_simulation_interface():
         dt=0.05,
         solver="rotor",
         quasi_periodic_step=True,
-        seed=42,
+        seed=27,
     )
     assert "theta" in data_dict
     assert data_dict["theta"].shape == (9, N)

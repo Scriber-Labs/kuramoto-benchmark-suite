@@ -30,7 +30,7 @@ N_OSCILLATORS = 32
 COUPLING = 2.0
 DT = 0.01
 T_MAX = 100.0  # Long integration to reveal drift
-SEED = 42
+SEED = 27
 COPRIME_M = 7
 COPRIME_N = 11
 

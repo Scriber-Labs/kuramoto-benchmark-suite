@@ -729,7 +729,7 @@ def _run_smoke_test() -> None:
     solver = RotorSolver(
         n_oscillators=n_oscillators,
         natural_frequencies=omegas,
-        seed=42,
+        seed=27,
     )
 
     wrapper = CoprimeSamplerWrapper(solver=solver, M=7, N=11, record_phases=True)
@@ -748,7 +748,7 @@ def _run_smoke_test() -> None:
     solver_clean = RotorSolver(
         n_oscillators=n_oscillators,
         natural_frequencies=omegas,
-        seed=42,
+        seed=27,
     )
     clean_diag = detect_spectral_drift(
         solver=solver_clean,
@@ -763,7 +763,7 @@ def _run_smoke_test() -> None:
     solver_dirty = RotorSolver(
         n_oscillators=n_oscillators,
         natural_frequencies=omegas,
-        seed=42,
+        seed=27,
     )
     dirty_diag = detect_spectral_drift(
         solver=solver_dirty,

@@ -10,9 +10,16 @@ def test_version():
 
 def test_determinism():
     omega = np.ones(10)
-    d1 = generate_kuramoto_dataset(10, omega, 1.0, 100, 0.01, seed=0)
-    d2 = generate_kuramoto_dataset(10, omega, 1.0, 100, 0.01, seed=0)
+    d1 = generate_kuramoto_dataset(10, omega, 1.0, 100, 0.01, seed=27)
+    d2 = generate_kuramoto_dataset(10, omega, 1.0, 100, 0.01, seed=27)
     assert np.allclose(d1["theta"], d2["theta"])
+
+
+def test_default_seed_matches_27():
+    omega = np.ones(10)
+    default_seed = generate_kuramoto_dataset(10, omega, 1.0, 100, 0.01)
+    explicit_seed = generate_kuramoto_dataset(10, omega, 1.0, 100, 0.01, seed=27)
+    assert np.allclose(default_seed["theta"], explicit_seed["theta"])
 
 
 def test_immutability():
@@ -49,7 +56,7 @@ def test_solvers_and_symmetry():
         "quantum_shot_sampling",
     ]:
         data = generate_kuramoto_dataset(
-            5, omega, 1.0, 20, 0.05, solver=solver, symmetry_metrics=True, seed=42
+            5, omega, 1.0, 20, 0.05, solver=solver, symmetry_metrics=True, seed=27
         )
         assert data["theta"].shape == (20, 5)
         if solver != "rk45":

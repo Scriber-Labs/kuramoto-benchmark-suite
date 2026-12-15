@@ -21,6 +21,7 @@ from kuramoto.metrics.analytics_engine import generate_fibonacci_frequencies
 from kuramoto.model import KuramotoModel
 from kuramoto.solver_types import is_rotor_or_euler
 from kuramoto.topologies import load_topology
+from kuramoto.utils import DEFAULT_SEED
 
 __all__: list[str] = [
     "generate_kuramoto_dataset",
@@ -47,7 +48,7 @@ def generate_kuramoto_dataset(
     topology: str | None = None,
     topology_kwargs: dict[str, Any] | None = None,
     noise_std: float = 0.0,
-    seed: int | None = None,
+    seed: int | None = DEFAULT_SEED,
     solver: str = "rk45",
     symmetry_metrics: bool = False,
     **kwargs: Any,
@@ -77,8 +78,8 @@ def generate_kuramoto_dataset(
         Arguments passed to the topology generator (e.g., {'k': 4, 'p': 0.1}).
     noise_std : float
         Noise level.
-    seed : int, optional
-        Random seed.
+    seed : int, optional, default ``DEFAULT_SEED``
+        Random seed. Pass ``None`` to initialize from system entropy.
     solver : str, default='rk45'
         Integration solver method ('rk45', 'rotor', 'euler', 'euler_fast', 'euler_geometric', etc.).
     symmetry_metrics : bool, default=False
@@ -153,7 +154,7 @@ def _run_smoke_test() -> None:
         coupling=1.0,
         timesteps=100,
         dt=0.01,
-        seed=1,
+        seed=27,
     )
 
     assert "theta" in data

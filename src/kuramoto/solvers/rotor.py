@@ -43,7 +43,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 # Import RNG utilities from the central utils module
-from kuramoto.utils import resolve_rng
+from kuramoto.utils import DEFAULT_SEED, resolve_rng
 
 # Validation imports support both package execution and direct script execution.
 from kuramoto.validation import (
@@ -129,7 +129,7 @@ class RotorSolver:
         self,
         n_oscillators: int,
         dim: int = 2,
-        seed: int | None = None,
+        seed: int | None = DEFAULT_SEED,
         adjacency_matrix: AdjacencyMatrix | None = None,
         natural_frequencies: NDArray[np.floating] | None = None,
         initial_phases: PhaseArray | None = None,
@@ -145,8 +145,9 @@ class RotorSolver:
             Number of coupled oscillators.
         dim : int, optional
             GA dimensionality (default: 2 for SO(2) plane rotations).
-        seed : int, optional
-            Random seed for reproducibility.
+        seed : int, optional, default ``DEFAULT_SEED``
+            Random seed for reproducibility. Pass ``None`` to initialize from
+            system entropy.
         rng : numpy.random.Generator, optional
             Explicit generator to inject. Takes precedence over ``seed`` when
             provided (dependency-injection for reproducible pipelines).
@@ -1969,12 +1970,12 @@ def _run_smoke_test() -> None:
         rotor_standard = RotorSolver(
             n_oscillators=15,
             dim=2,
-            seed=42,
+            seed=27,
         )
         rotor_fast = RotorSolver(
             n_oscillators=15,
             dim=2,
-            seed=42,
+            seed=27,
         )
 
         # Confirm initial states match
@@ -2018,7 +2019,7 @@ def _run_smoke_test() -> None:
         rotor_geom = RotorSolver(
             n_oscillators=15,
             dim=2,
-            seed=42,
+            seed=27,
         )
 
         for _ in range(5):
@@ -2185,7 +2186,7 @@ def _run_smoke_test() -> None:
         # --------------------------------------------------------------
         # Test 11: Nyquist temporal adaptation warning & frequency preservation
         # --------------------------------------------------------------
-        nyquist_test = RotorSolver(n_oscillators=3, dim=2, seed=42)
+        nyquist_test = RotorSolver(n_oscillators=3, dim=2, seed=27)
         initial_omegas = np.array([100.0, 0.0, -100.0])
         nyquist_test.omegas = initial_omegas.copy()
         # Safe limit for dt=0.1 with omega=100 is <= 0.005
@@ -2207,7 +2208,7 @@ def _run_smoke_test() -> None:
         # Test 12: 3D Lohe Model (S^2)
         # --------------------------------------------------------------
         print("🚀 Running Test 12: 3D Lohe Model (S^2) synchronization...")
-        solver_3d = RotorSolver(n_oscillators=10, dim=3, seed=42)
+        solver_3d = RotorSolver(n_oscillators=10, dim=3, seed=27)
 
         # Initial synchronization strength should be low
         r_start = solver_3d.get_synchronization_strength()
@@ -2272,7 +2273,7 @@ def _run_smoke_test() -> None:
         assert fibonacci_word_symbol(3) == 0
         assert fibonacci_word_symbol(4) == 1
 
-        s_qp = RotorSolver(n_oscillators=4, dim=2, seed=42)
+        s_qp = RotorSolver(n_oscillators=4, dim=2, seed=27)
         # Simulate forward with quasi-periodic flag
         t_eval_qp = np.linspace(0, 0.5, 11)
         t_out_qp, ph_qp = s_qp.simulate(
@@ -2281,7 +2282,7 @@ def _run_smoke_test() -> None:
         assert ph_qp.shape == (11, 4)
 
         # Standalone step_quasi_periodic
-        s_qp_single = RotorSolver(n_oscillators=4, dim=2, seed=42)
+        s_qp_single = RotorSolver(n_oscillators=4, dim=2, seed=27)
         step_quasi_periodic(s_qp_single, K=1.2, dt=0.01, step_index=0)
         assert np.allclose(np.sum(s_qp_single._rotor_array**2, axis=1), 1.0, atol=1e-14)
         print(" ... ✔️ Quasi-periodic Fibonacci stepping test passed")

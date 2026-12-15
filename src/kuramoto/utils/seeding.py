@@ -56,13 +56,13 @@ _GLOBAL_RNG: np.random.Generator | None = None
 # ------------------------------------------------------------------------------ #
 
 
-def get_rng(seed: int | None = None) -> np.random.Generator:
+def get_rng(seed: int | None = DEFAULT_SEED) -> np.random.Generator:
     """
     Return a fresh modern :class:`numpy.random.Generator`.
 
     Parameters
     ----------
-    seed : int or None, optional
+    seed : int or None, optional, default ``DEFAULT_SEED``
         Seed for the generator. Identical seeds yield bitwise-identical
         streams. If ``None``, the generator is seeded from system entropy and
         is therefore not reproducible across runs.
@@ -166,7 +166,7 @@ def spawn_generators(seed: int, n: int) -> list[np.random.Generator]:
 
 def resolve_rng(
     rng: np.random.Generator | None = None,
-    seed: int | None = None,
+    seed: int | None = DEFAULT_SEED,
 ) -> np.random.Generator:
     """
     Resolve the generator a numerical routine should use.
@@ -179,8 +179,9 @@ def resolve_rng(
     ----------
     rng : numpy.random.Generator or None, optional
         Explicitly injected generator. Returned unchanged when provided.
-    seed : int or None, optional
-        Fallback seed used only when ``rng`` is ``None``.
+    seed : int or None, optional, default ``DEFAULT_SEED``
+        Fallback seed used only when ``rng`` is ``None``. Passing ``None`` uses
+        system entropy.
 
     Returns
     -------

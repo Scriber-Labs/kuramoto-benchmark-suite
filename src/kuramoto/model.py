@@ -30,7 +30,7 @@ from kuramoto.solver_types import (
 )
 from kuramoto.solvers import RotorSolver, solve_kuramoto
 from kuramoto.solvers.quantum_rotor import QuantumRotorSolver
-from kuramoto.utils import resolve_rng
+from kuramoto.utils import DEFAULT_SEED, resolve_rng
 from kuramoto.validation import (
     validate_adjacency,
     validate_intrinsic_frequency_array,
@@ -113,8 +113,9 @@ class KuramotoModel:
     noise_std : float, default 0.0
         sigma of additive i.i.d. Gaussian noise on the RHS (>= 0).
         Note: Not supported by RotorSolver; raises error if solver_type='rotor'.
-    random_seed : int, optional
-        Seed forwarded to `numpy.random.default_rng`.
+    random_seed : int, optional, default ``DEFAULT_SEED``
+        Seed forwarded to `numpy.random.default_rng`. Pass ``None`` to initialize
+        from system entropy.
     rng : numpy.random.Generator, optional
         Explicit generator to inject. Takes precedence over ``random_seed`` when
         provided, enabling dependency-injected reproducible pipelines.
@@ -140,7 +141,7 @@ class KuramotoModel:
         adjacency_matrix: AdjacencyMatrix | None = None,
         coupling_strength: float = 1.0,
         noise_std: float = 0.0,
-        random_seed: int | None = None,
+        random_seed: int | None = DEFAULT_SEED,
         rng: np.random.Generator | None = None,
         solver_type: str = "rk45",
     ) -> None:

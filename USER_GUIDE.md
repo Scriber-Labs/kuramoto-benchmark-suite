@@ -207,7 +207,7 @@ from kuramoto.topologies import load_topology
 
 # Generate dataset on Small-World topology
 adj = load_topology("small_world", n=12, k=4, p=0.15)
-omega = np.random.default_rng(42).normal(1.0, 0.2, 12)
+omega = np.random.default_rng(27).normal(1.0, 0.2, 12)
 
 dataset = generate_kuramoto_dataset(
     n_oscillators=12,
@@ -217,7 +217,7 @@ dataset = generate_kuramoto_dataset(
     dt=0.01,
     adjacency=adj,
     solver_type="rk45",
-    seed=42,
+    seed=27,
 )
 
 # Compute synchronization order parameter r(t)
@@ -241,7 +241,7 @@ Evolves multivector rotors $R_i \in \operatorname{Spin}(2)$ / $\operatorname{Spi
 import numpy as np
 from kuramoto.solvers.rotor import RotorSolver
 
-solver = RotorSolver(n_oscillators=8, seed=42)
+solver = RotorSolver(n_oscillators=8, seed=27)
 t_eval = np.linspace(0.0, 2.0, 100)
 
 # Simulate using 4th-Order Lie-Group Runge-Kutta (RKMK4)
@@ -264,7 +264,7 @@ Evolves $N$-qubit product statevectors under time-dependent mean-field Hamiltoni
 import numpy as np
 from kuramoto.solvers.quantum_rotor import QuantumRotorSolver
 
-q_solver = QuantumRotorSolver(n_oscillators=4, seed=42)
+q_solver = QuantumRotorSolver(n_oscillators=4, seed=27)
 t_eval = np.linspace(0.0, 1.0, 50)
 
 # Simulate exact statevector evolution
@@ -305,7 +305,7 @@ assert swapped_pairing == 47 and swapped_pairing != k_true
 f_38 = k_true / (M * N * 0.01)  # Evaluate the family at k=38; T_S = 0.01
 
 # Simulate dual-channel coprime sampling on GA rotor solver
-solver = RotorSolver(n_oscillators=6, seed=42)
+solver = RotorSolver(n_oscillators=6, seed=27)
 wrapper = CoprimeSamplerWrapper(solver=solver, M=M, N=N, record_phases=True)
 res = wrapper.simulate(K=1.0, dt=0.01, cycles=1)
 
@@ -328,7 +328,7 @@ dataset = generate_kuramoto_dataset(
     coupling=1.5,
     timesteps=100,
     dt=0.01,
-    seed=42,
+    seed=27,
 )
 
 # Export for Dash interactive dashboard

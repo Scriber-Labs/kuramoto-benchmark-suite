@@ -197,7 +197,7 @@ kuramoto dash-export -n 50 -k 1.8 -t 300 --topology small_world --solver rk45 --
 Run a comparative performance, wall-clock speedup, and numerical accuracy benchmark comparing classical RK45 against Geometric Algebra rotor steppers and Quantum SCF solvers.
 
 ```bash
-kuramoto benchmark -n 50 -k 1.5 -t 500 --dt 0.01 --seed 42
+kuramoto benchmark -n 50 -k 1.5 -t 500 --dt 0.01 --seed 27
 ```
 
 - **Options**:

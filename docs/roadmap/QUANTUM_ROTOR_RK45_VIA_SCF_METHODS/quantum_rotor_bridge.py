@@ -57,7 +57,7 @@ class QuantumRotorAdaptiveSolver(RotorSolver):
 # --- Practical Usage Verification ---
 if __name__ == "__main__":
     # Initialize your 10 oscillator model
-    solver = QuantumRotorAdaptiveSolver(n_oscillators=10, dim=2, seed=42)
+    solver = QuantumRotorAdaptiveSolver(n_oscillators=10, dim=2, seed=27)
 
     print("Initial sync value:", solver.get_synchronization_strength())
     print("Evolving system via adaptive Quantum-RK45 loops...")

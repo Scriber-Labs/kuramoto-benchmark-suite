@@ -14,7 +14,7 @@ def test_rotor_u1_invariance():
     K = 1.0
     t_eval = np.linspace(0, 1.0, 11)
     dt = 0.01
-    seed = 42
+    seed = 27
 
     # 1. Base simulation
     solver1 = RotorSolver(n_oscillators=N, seed=seed)
@@ -41,7 +41,7 @@ def test_rotor_method_consistency():
     K = 1.5
     t_eval = np.linspace(0, 0.5, 6)
     dt = 0.005
-    seed = 123
+    seed = 27
 
     # Use 'fast' as reference
     solver_ref = RotorSolver(n_oscillators=N, seed=seed)
@@ -58,7 +58,7 @@ def test_rotor_method_consistency():
 def test_rotor_norm_preservation():
     """Verify that rotors remain normalized (magnitude 1) during evolution."""
     N = 5
-    solver = RotorSolver(n_oscillators=N, seed=7)
+    solver = RotorSolver(n_oscillators=N, seed=27)
 
     # Initial norms
     for r in solver.rotors:
@@ -175,7 +175,7 @@ def test_rotor_nyquist_bound_includes_3d_intrinsic_bivectors(monkeypatch):
         n_oscillators=2,
         dim=3,
         natural_frequencies=np.zeros(2),
-        seed=42,
+        seed=27,
     )
     solver.omega_bivectors = np.zeros((2, 3))
     solver.omega_bivectors[:] = np.array([[0.0, 3.0, 4.0], [0.0, 0.0, 0.0]])
@@ -239,7 +239,7 @@ def test_kuramoto_model_with_rkmk4():
     model = KuramotoModel(
         n_oscillators=4,
         coupling_strength=1.5,
-        random_seed=42,
+        random_seed=27,
         solver_type="rkmk4",
     )
 
@@ -254,7 +254,7 @@ def test_kuramoto_model_with_rkmk4():
 def test_step_rkmk4_standalone():
     """Verify that the standalone step_rkmk4 function integrates rotors properly."""
     N = 4
-    solver = RotorSolver(n_oscillators=N, dim=2, seed=42)
+    solver = RotorSolver(n_oscillators=N, dim=2, seed=27)
     initial_rotors = solver._rotor_array.copy()
 
     updated_rotors = step_rkmk4(solver, K=1.0, dt=0.01)
@@ -271,7 +271,7 @@ def test_step_rkmk4_standalone():
 
 def test_step_predictor_corrector_dim3_is_finite():
     """Verify the 3D predictor-corrector step completes with finite output."""
-    solver = RotorSolver(n_oscillators=4, dim=3, seed=42)
+    solver = RotorSolver(n_oscillators=4, dim=3, seed=27)
 
     updated_rotors, lte = solver.step_predictor_corrector(K=1.0, dt=0.01)
 
@@ -286,7 +286,7 @@ def test_dim3_rotor_methods_convergence_against_dop853(method):
     coupling = 0.8
     final_time = 0.4
     step_sizes = (0.1, 0.05, 0.025, 0.0125)
-    reference_solver = RotorSolver(n_oscillators=n_oscillators, dim=3, seed=21)
+    reference_solver = RotorSolver(n_oscillators=n_oscillators, dim=3, seed=27)
     initial_vectors = _orientation_vectors(reference_solver)
     adjacency = reference_solver.A
     omega = reference_solver.omegas
@@ -304,7 +304,7 @@ def test_dim3_rotor_methods_convergence_against_dop853(method):
         angular_velocity = np.column_stack((rate23, -rate13, rate12))
         return np.cross(angular_velocity, vectors).ravel()
 
-    probe = RotorSolver(n_oscillators=n_oscillators, dim=3, seed=21)
+    probe = RotorSolver(n_oscillators=n_oscillators, dim=3, seed=27)
     for _ in range(10):
         probe.step_rkmk4(K=coupling, dt=0.02)
     probe._sync_rotors_from_array()
@@ -330,7 +330,7 @@ def test_dim3_rotor_methods_convergence_against_dop853(method):
 
     errors = []
     for dt in step_sizes:
-        solver = RotorSolver(n_oscillators=n_oscillators, dim=3, seed=21)
+        solver = RotorSolver(n_oscillators=n_oscillators, dim=3, seed=27)
         for _ in range(round(final_time / dt)):
             if method == "rkmk4":
                 solver.step_rkmk4(K=coupling, dt=dt)
@@ -382,7 +382,7 @@ def _orientation_vectors(solver):
 def test_step_dopri54_and_adaptive_invariants():
     """Verify Dormand-Prince 5(4) Lie-group stepper order, norm conservation, and time-reversibility."""
     N = 4
-    solver = RotorSolver(n_oscillators=N, dim=2, seed=42)
+    solver = RotorSolver(n_oscillators=N, dim=2, seed=27)
     initial_rotors = solver._rotor_array.copy()
 
     # 1. Standalone step_dopri54
@@ -397,7 +397,7 @@ def test_step_dopri54_and_adaptive_invariants():
     assert np.allclose(norms, 1.0, atol=1e-14)
 
     # 2. Time-reversal roundtrip after 1s of forward evolution
-    solver_rev = RotorSolver(n_oscillators=6, dim=2, seed=123)
+    solver_rev = RotorSolver(n_oscillators=6, dim=2, seed=27)
     init_phases = solver_rev.extract_phases()
     dt = 0.005
     n_steps = 200
@@ -413,7 +413,7 @@ def test_step_dopri54_and_adaptive_invariants():
 
     # 3. Full simulate with method='adaptive_dopri54'
     t_eval = np.linspace(0.0, 1.0, 11)
-    solver_adapt = RotorSolver(n_oscillators=6, dim=2, seed=123)
+    solver_adapt = RotorSolver(n_oscillators=6, dim=2, seed=27)
     t_out, phases_out = solver_adapt.simulate(
         K=0.8, t_eval=t_eval, dt_internal=0.01, method="adaptive_dopri54"
     )
@@ -428,7 +428,7 @@ def test_rotor_rkmk4_long_horizon_simulation():
     t_max = 50.0
     dt_eval = 0.02
     times = np.linspace(0.0, t_max, int(t_max / dt_eval) + 1)
-    solver = RotorSolver(n_oscillators=N, dim=2, seed=42)
+    solver = RotorSolver(n_oscillators=N, dim=2, seed=27)
 
     t_out, phases = solver.simulate(
         K=K,

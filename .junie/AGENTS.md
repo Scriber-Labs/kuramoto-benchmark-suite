@@ -6,7 +6,13 @@ This document provides technical guidelines, build/configuration instructions, t
 
 ## 0. Shared Eigenscribe Package
 
-The shared Python package is distributed as `scriber-core` and imported as `eigenscribe`. The `scriber-core` Git submodule was removed in `887b7e2`; project installation via `uv sync --extra dev` or `pip install -e ".[dev]"` installs the shared package as a declared dependency. For standalone smoke tests outside those install flows, run `python -m pip install scriber-core` first. Use its shared palette and CLI utilities where the project already integrates them; keep Kuramoto-specific simulation, solver, testing, and CLI requirements in this guide.
+This repository consumes the PyPI distribution `scriber-core`; its Python namespace and installed CLI are `eigenscribe`. Do not assume the `scriber-core` source tree, its `.junie/AGENTS.md`, or other repository-only files are present here.
+
+This project uses `uv` as its canonical environment and dependency manager. `uv.lock` is committed: use `uv sync --extra dev` for the project development environment and update/commit the lockfile through the repository's `uv` workflow when dependencies change. Do not introduce another manager just for `scriber-core`.
+
+Use the documented Eigenscribe public API, such as `from eigenscribe.frontend import COLOR_PALETTE, GRADIENT_PRESETS, hex_to_rgb, multi_gradient`; do not assume that importable implementation modules are stable public APIs. Before adding or changing reliance on an Eigenscribe symbol, check the installed `scriber-core` version and verify that symbol against the package documentation and changelog. For example, check the installed distribution with `uv run python -c "from importlib.metadata import version; print(version('scriber-core'))"`.
+
+For Kuramoto consumers, prefer the package exports `KuramotoModel`, `generate_kuramoto_dataset`, `KuramotoDataset`, and `set_global_seed` from `kuramoto`; use documented `kuramoto.*` submodules for subsystem APIs. The current `scriber-core` requirement is the base package (`scriber-core>=1.0.0`); do not add `[viz]` or `[full]` unless a new integration specifically needs those upstream extras. The repository currently declares its plotting dependencies separately.
 
 ---
 
@@ -15,7 +21,7 @@ The shared Python package is distributed as `scriber-core` and imported as `eige
 ### 1.1 Environment Requirements
 - **Python**: `>= 3.10` (tested with Python 3.10, 3.11, and 3.12)
 - **Package Layout**: `src/` layout (`src/kuramoto/`)
-- **Package Manager**: Compatible with standard `uv`, `pip`, or `venv`
+- **Environment Manager**: `uv` is canonical; `pip`/`venv` is a fallback for manual use, not the dependency-lock workflow.
 
 ### 1.2 Setup and Installation
 
@@ -88,7 +94,7 @@ uv run pytest -k "quantum or rotor"
 1. **File Location & Naming**: Add new test files inside `tests/` with the filename prefix `test_*.py`.
 2. **Function & Class Naming**: Test functions must follow `test_*()`, and test classes should follow `Test*`.
 3. **Imports**: Import directly from `kuramoto.<module>` (e.g. `from kuramoto.api import generate_kuramoto_dataset`).
-4. **Reproducibility**: Always pass explicit `seed` parameters or use `np.random.default_rng(seed)` when testing stochastic solvers, random graph generators, or frequency initializations.
+4. **Reproducibility**: Use seed `27` for all repository examples, tests, benchmark scripts, and checked-in configurations. Pass explicit `seed` parameters or use `np.random.default_rng(27)` for stochastic solvers, random graph generators, or frequency initializations.
 5. **In-Module Smoke Tests**: In accordance with project conventions, non-trivial modules in `src/kuramoto/` should include a private `_run_smoke_test()` function invoked by `if __name__ == "__main__": main()`.
 
 ### 2.4 Verified Test Examples
@@ -120,7 +126,7 @@ def test_kuramoto_simulation_and_order_parameter():
         coupling=1.5,
         timesteps=timesteps,
         dt=dt,
-        seed=42,
+        seed=27,
     )
 
     # Validate output dictionary structure
@@ -137,7 +143,7 @@ def test_ga_rotor_solver_and_lie_symmetry():
     """Verify Geometric Algebra RotorSolver and U(1) phase shift invariance."""
     n_oscillators = 8
     t_eval = np.linspace(0.0, 1.0, 20)
-    solver = RotorSolver(n_oscillators=n_oscillators, seed=42)
+    solver = RotorSolver(n_oscillators=n_oscillators, seed=27)
 
     t_out, phases = solver.simulate(K=1.2, t_eval=t_eval, dt_internal=0.01)
     assert phases.shape == (20, n_oscillators)
@@ -150,7 +156,7 @@ def test_ga_rotor_solver_and_lie_symmetry():
 def test_quantum_rotor_solver_and_qasm():
     """Verify QuantumRotorSolver statevector evolution and OpenQASM export."""
     n_oscillators = 4
-    solver = QuantumRotorSolver(n_oscillators=n_oscillators, seed=42)
+    solver = QuantumRotorSolver(n_oscillators=n_oscillators, seed=27)
     t_eval = np.linspace(0.0, 0.5, 10)
 
     t_out, phases = solver.simulate(K=1.0, t_eval=t_eval, scheme="statevector")
@@ -170,7 +176,7 @@ def test_coprime_sampling_and_reconstruction():
     k_reconstructed = coprime_reconstruct_frequency(k_m=k_m, k_n=k_n, M=M, N=N)
     assert k_reconstructed == k_true
 
-    solver = RotorSolver(n_oscillators=6, seed=42)
+    solver = RotorSolver(n_oscillators=6, seed=27)
     wrapper = CoprimeSamplerWrapper(solver=solver, M=M, N=N, record_phases=True)
     res = wrapper.simulate(K=1.0, dt=0.01, cycles=1)
     assert res.total_steps == M * N
@@ -188,7 +194,7 @@ def test_dash_export_pipeline(tmp_path):
         timesteps=30,
         dt=0.02,
         adjacency=adj,
-        seed=42,
+        seed=27,
     )
     psi = compute_mean_field_phase(dataset["theta"])
     locking = compute_locking_fraction(dataset["theta"], dataset["time"])

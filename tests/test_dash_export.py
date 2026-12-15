@@ -99,7 +99,7 @@ class TestLockingFraction:
     def test_no_coupling_random_phases(self) -> None:
         """Random phases with no coupling → low locking fraction."""
         time = np.linspace(0, 10, 100)
-        rng = np.random.default_rng(42)
+        rng = np.random.default_rng(27)
         theta = rng.uniform(0, 2 * np.pi, (100, 20))
         locking = compute_locking_fraction(theta, time, threshold=0.1, window=10)
         # Random phases should have very low locking fraction
@@ -124,7 +124,7 @@ class TestExportForDash:
             coupling=1.5,
             timesteps=50,
             dt=0.02,
-            seed=42,
+            seed=27,
         )
 
     def test_json_structure(self) -> None:
@@ -273,7 +273,7 @@ class TestExportForDashStream:
             coupling=1.5,
             timesteps=50,
             dt=0.02,
-            seed=42,
+            seed=27,
         )
 
     def test_jsonl_format(self) -> None:

@@ -33,7 +33,7 @@ N_OSCILLATORS: Final[int] = 50
 COUPLING: Final[float] = 1.5
 T_MAX: Final[float] = 5.0
 DT_INTERNAL: Final[float] = 0.001
-SEED: Final[int] = 42
+SEED: Final[int] = 27
 
 # Ensure output directory exists
 os.makedirs(OUTPUT_DIR, exist_ok=True)

@@ -38,7 +38,7 @@ def test_pairwise_and_mean_field_rhs_are_equivalent():
         n_oscillators=phases.size,
         natural_frequencies=omega,
         coupling_strength=1.5,
-        random_seed=42,
+        random_seed=27,
     )
     model_rhs = model._rhs(0.0, phases)
 
