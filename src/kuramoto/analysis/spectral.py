@@ -30,6 +30,7 @@ FrequencyArray = NDArray[np.floating]
 # ------------------------------------------------------------------------------
 # 1️⃣ Core Definitions
 # -----------------------------------------------------------------------------------------------------------
+
 def compute_fourier_coefficients(
     time: TimeSeries, signals: TimeSeries, target_freq: float
 ) -> NDArray[np.complexfloating]:
@@ -237,7 +238,6 @@ def harmonic_analysis(
 # 💨 Smoke tests / example usage
 # -----------------------------------------------------------------------------------------------------------
 
-
 def _run_smoke_test() -> None:
     """
     Sanity check for spectral tools.
@@ -288,7 +288,6 @@ def _run_smoke_test() -> None:
 # -----------------------------------------------------------------------------------------------------------
 # 🔥 Entry point
 # -----------------------------------------------------------------------------------------------------------
-
 
 def main() -> None:
     """
