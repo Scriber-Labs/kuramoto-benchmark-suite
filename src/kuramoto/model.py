@@ -41,7 +41,7 @@ from kuramoto.validation import (
 __all__: list[str] = ["KuramotoModel"]
 
 # ---------------------------------------------------------------------------- #
-# Type Aliases
+# 🎭 Type Aliases
 # ---------------------------------------------------------------------------- #
 FrequencyArray = NDArray[np.floating]
 PhaseArray = NDArray[np.floating]
@@ -91,7 +91,7 @@ def _kuramoto_rhs(
 
 
 # ---------------------------------------------------------------------------- #
-# Model Class
+# 📚 Model Class
 # ---------------------------------------------------------------------------- #
 class KuramotoModel:
     """
@@ -131,7 +131,7 @@ class KuramotoModel:
     _ATOL: Final[float] = 1e-9
 
     # ------------------------------------------------------------------ #
-    # Constructor
+    # 🏗️ Constructor
     # ------------------------------------------------------------------ #
     def __init__(
         self,
@@ -232,7 +232,7 @@ class KuramotoModel:
         self.order_param: NDArray | None = None
 
     # ------------------------------------------------------------------ #
-    # Internal helpers
+    # 🧱 Internal helpers
     # ------------------------------------------------------------------ #
     def _rhs(self, _t: float, theta: PhaseArray) -> PhaseArray:
         """Vectorized RHS of the Kuramoto model (and optional noise)."""
@@ -259,7 +259,7 @@ class KuramotoModel:
         )
 
     # ------------------------------------------------------------------ #
-    # Public API
+    # 🌐 Public API
     # ------------------------------------------------------------------ #
     def simulate(
         self,
@@ -527,7 +527,7 @@ class KuramotoModel:
         )
 
     # ------------------------------------------------------------------ #
-    # Niceties
+    # 💖 Niceties
     # ------------------------------------------------------------------ #
     def __repr__(self) -> str:
         sim = "no-run-yet" if self.time is None else f"T={self.time.size}"
@@ -536,7 +536,7 @@ class KuramotoModel:
 
 
 # --------------------------------------------------------------------------- #
-# Smoke test
+# 💨 Smoke test
 # --------------------------------------------------------------------------- #
 def _run_smoke_test() -> None:
     """Sanity check: basic simulation and shape assertions."""
@@ -618,9 +618,8 @@ def _run_smoke_test() -> None:
 
 
 # ------------------------------------------------------------------------------
-# Entry point
+# 🔥 Entry point
 # ------------------------------------------------------------------------------
-
 
 def main() -> None:
     _run_smoke_test()
