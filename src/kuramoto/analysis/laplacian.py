@@ -2,11 +2,36 @@
 """
 laplacian.py
 
-This module provides functions for computing the Laplacian matrix of a graph represented by an adjacency matrix.
+Utilities for constructing, validating, and pseudoinverting graph Laplacians.
+
+The module works with dense NumPy arrays representing finite, undirected, weighted graphs. Its functions use the
+combinatorial Laplacian convention ``L = D - A``, where ``A`` is the adjacency matrix with self-loop weights removed and
+``D`` is the diagonal matrix of weighted node degrees.
+
+Functions
+---------
+laplacian_from_adjacency
+    Validate and symmetrize a nonnegative adjacency matrix, ignore its diagonal self-loop weights, and return its
+    float64 combinatorial Laplacian.
+validate_laplacian
+    Check that a candidate Laplacian is finite, square, approximately symmetric, has nonpositive off-diagonal entries,
+    and has row sums close to zero. Accepted near-symmetric inputs are symmetrized; other tolerated deviations are not
+    repaired.
+laplacian_pseudoinverse
+    Reconstruct a Laplacian from accepted off-diagonal weights and compute its dense Moore-Penrose pseudoinverse. The
+    graph must be connected (a single-node graph is handled as a zero matrix), and its algebraic connectivity must be
+    resolvable at floating-point precision.
+
+Inputs are converted to floating-point arrays, and the input arrays are not modified. Invalid matrix structure or graph
+conditions raise ``ValueError``. The pseudoinverse routine clips tolerance-level positive off-diagonal noise when
+reconstructing the Laplacian, recomputes its diagonal, and rejects spectra whose second-smallest eigenvalue is
+numerically indistinguishable from zero.
+
+Run this module directly to execute its lightweight smoke tests.
 
 Author: Eigenscribe
 Date: December 20, 2026
-Last Update: December 20, 2026
+Last Update: December 21, 2026
 """
 
 from __future__ import annotations
