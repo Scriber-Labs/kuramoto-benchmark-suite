@@ -2,12 +2,11 @@
 
 - [x] Add a dim-3 predictor-corrector regression test for bivector method-name drift (`tests/test_ga_rotor_invariants.py::test_step_predictor_corrector_dim3_is_finite`).
 - [x] Correct the 3D rotor-to-vector coupling map and measure RKMK4/DOPRI54 convergence against DOP853; both show second order in the tested S² case.
-- [ ] 🪬 SANITY_CHECKS: 
-  - [ ] [`sanity_checks.md`](@TODO/docs/SANITY_CHECKS/sanity-checks.md)
-  - [ ] Create a working copy of a `readme-rewrite.md` rundown
-  - [ ] 
+- [ ] 🪬 SANITY_CHECKS:  [`sanity_checks.md`](@TODO/docs/SANITY_CHECKS/sanity-checks.md)
 - [ ] 🚨 START HERE
   - [x] Update project ['README.md'](@README.md) with the verified benchmark, quantum-circuit, φ-Shield, and test-suite caveats
+  - [ ] Go through markdown notes in [`effective_resistance.ipynb`](@notebooks/effective_resistance.ipynb) and make sure
+    you understand the math.
   - [ ] Impendence & Phasor Extensions
     - [ ] 0️⃣  Preliminaries
       - [x] Search `config.py`, `solvers/`, and `KuramotoModel._rhs`; no phase-lag parameter exists.
