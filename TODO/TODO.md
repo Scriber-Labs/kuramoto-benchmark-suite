@@ -5,8 +5,6 @@
 - [ ] 🪬 SANITY_CHECKS:  [`sanity_checks.md`](@TODO/docs/SANITY_CHECKS/sanity-checks.md)
 - [ ] 🚨 START HERE
   - [x] Update project ['README.md'](@README.md) with the verified benchmark, quantum-circuit, φ-Shield, and test-suite caveats
-  - [ ] Go through markdown notes in [`effective_resistance.ipynb`](@notebooks/effective_resistance.ipynb) and make sure
-    you understand the math.
   - [ ] Impendence & Phasor Extensions
     - [ ] 0️⃣  Preliminaries
       - [x] Search `config.py`, `solvers/`, and `KuramotoModel._rhs`; no phase-lag parameter exists.
@@ -18,34 +16,35 @@
         - [ ] Relocate them if you decide to.
         - [ ] Check to see whether a function(s) for computing the graph Laplacian and other graph-Laplacian related
           measures already exists.
-          - [ ] Create function(s) for computing the graph Laplacian if it already doesn't exist 
-          - [ ] Create other graph Laplacian-related functions wherever graph Laplacian is defined in `../src`
-            - [ ] Create definition/function `compute_laplacian_pseudoinverse() ->  L*` that computes the Laplacian pseudoinverse `L*` (dense for small N; consider sparse solve for large N)
-          - [ ] Create a script named `effective_resistance.py` in official graph-theory analysis directory.
-          - [ ] Consider if I want to design as a class object
+          - [x] Create function(s) for computing the graph Laplacian if it already doesn't exist 
+          - [x] Create other graph Laplacian-related functions wherever graph Laplacian is defined in `../src`
+            - [x] Create definition/function `compute_laplacian_pseudoinverse() ->  L*` that computes the Laplacian pseudoinverse `L*` (dense for small N; consider sparse solve for large N)
+          - [x] Create a script named `effective_resistance.py` in official graph-theory analysis directory.
+          - [x] Consider if I want to design as a class object
           - [ ] Type up starter imports and type aliases
-            - [ ] Imports
-              - [ ] Graph Laplacian-based function(s)
-                - [ ] Graph Laplacian pseudoinverse
-                - [ ] tbd
-              - [ ] 🎭 Type aliases (❓)
-                - [ ] `L* = compute_laplacian_pseudoinverse()`
-                - [ ] tbd
-          - [ ] Add the functions for the following computations:
-            - [ ] pairwise effective resistance `R_ij = (e_i - e_j)^T L* (e_i - e_j)`
-            - [ ] Kirchoff index (sum of all `R_ij`) as a scalar per-topology summary
-          - [ ] Decide when to take short digression to starting a provenance source for assigning scriber-core 
+            - [x] Imports
+              - [x] Graph Laplacian-based function(s)
+                - [x] Graph Laplacian pseudoinverse
+                - [x] tbd
+              - [x] 🎭 Type aliases
+                - [x] `L* = compute_laplacian_pseudoinverse()`
+                - [x] tbd
+          - [x] Add the functions for the following computations:
+            - [x] pairwise effective resistance `R_ij = (e_i - e_j)^T L* (e_i - e_j)`
+            - [x] Kirchhoff index (sum of all `R_ij`) as a scalar per-topology summary
+          - [ ] Take a short digression to starting a provenance source for assigning scriber-core 
             `COLOR_PALLETE` colors to physical units
           - [ ] Figure out when/how I want to implement in effective resistance-related cli/visualizations
           - [ ] Create function for the Dorfler-Bullo sync test: `||B^T L* omega||_infty < 1`
           - [ ] Run smoke tests in the benchmark suite (e.g., ring, small-world, 🌳EH, bipartite, Erdos-Renyi, 
             complete, etc. )
             - [ ] 🎭 Establish example circuit (one example per toplogy)
-            - [ ] Pure topolgy analysis
+            - [ ] Pure topology analysis
               - [ ] pairwise effective resistance
-              - [ ] Kirchoff index
+              - [ ] Kirchhoff index
             - [ ] Dorfler-Bullo sync test
-      - [ ] Create `../notebooks/benchmarks/`and add `effective_resistance_analysis.ipynb`
+      - [ ] Go through markdown notes in [`effective_resistance.ipynb`](@notebooks/effective_resistance.ipynb) and make sure
+        you understand the math.
       - [ ] Unit tests: complete graph and ring have known closed-form `R_eff`
         - [ ] Figure out what network topology conditions govern whether a closed form `R_eff` exists
         - [ ] Results rundown
@@ -54,7 +53,7 @@
         reference trajectories for phase-sensitive classification rather than coarse GA Euler output
         - [ ] Print hypothesis-based rundown of results: 1 outcome 'grid' per topology (provenance source is the 
           research methods in neuroscience textbook with the truth table-like 'figure/image' that identifies type 1 and 2 
-          errors outcomes) per topolgy
+          errors outcomes) per topology
           - [ ] Review false positive and negatives and map to type 1 and 2 errors
           - [ ] Decide how you want to visualize results
       - [ ] φ-Shield check: confirm coprime adjacency shows high `R_eff` between pairs that would otherwise lock spuriously
